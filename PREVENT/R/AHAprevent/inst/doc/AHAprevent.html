@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Vaishnavi Krishnan^1, Lucia C. Petito^2, Xiaoning Huang^1, and Sadiya S. Khan^{1,2}" />
+
+
+<title>‘AHAprevent’ Package: AHA PREVENT equations for R</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">‘AHAprevent’ Package: AHA PREVENT equations
+for R</h1>
+<h4 class="author">Vaishnavi Krishnan<span class="math inline">\(^1\)</span>, Lucia C. Petito<span class="math inline">\(^2\)</span>, Xiaoning Huang<span class="math inline">\(^1\)</span>, and Sadiya S. Khan<span class="math inline">\(^{1,2}\)</span></h4>
+
+
+
+<p><font size="1"> <span class="math inline">\(^1\)</span>Department of
+Medicine, Division of Cardiovascular Medicine, Northwestern University
+Feinberg School of Medicine </font></p>
+<p><font size="1"> <span class="math inline">\(^2\)</span>Department of
+Preventive Medicine, Northwestern University Feinberg School of Medicine
+</font><br />
+<br></p>
+<p>The ‘AHAprevent’ package implements the American Heart Association’s
+Predicting Risk of Cardiovascular Disease EVENTs (“PREVENT”) equations.
+The PREVENT equations predict 10-year and 30-year risk for total CVD,
+ASCVD, and HF. These equations reflect the interplay between the
+cardiovascular system, chronic kidney disease, and metabolic health
+(Khan et al., 2024; Khan et al., 2023).</p>
+<p>This package includes five functions that each output 10-year and
+30-year risks for total CVD, ASCVD, and HF (absolute risks,
+percent):</p>
+<ul>
+<li>prevent_base: Base equation</li>
+<li>prevent_uacr: Base + UACR equation</li>
+<li>prevent_hba1c: Base + HbA1c equation</li>
+<li>prevent_sdi: Base + SDI equation</li>
+<li>prevent_full: Full equation (Base + UACR + HbA1c + SDI)</li>
+</ul>
+<div id="functions" class="section level2">
+<h2>Functions</h2>
+<p>prevent_base(sex, age, tc, hdl, sbp, dm, smoking, bmi, egfr, bptreat,
+statin)</p>
+<p>prevent_uacr(sex, age, tc, hdl, sbp, dm, smoking, bmi, egfr, bptreat,
+statin, uacr)</p>
+<p>prevent_hba1c(sex, age, tc, hdl, sbp, dm, smoking, bmi, egfr,
+bptreat, statin, hba1c)</p>
+<p>prevent_sdi(sex, age, tc, hdl, sbp, dm, smoking, bmi, egfr, bptreat,
+statin, sdi)</p>
+<p>prevent_full(sex, age, tc, hdl, sbp, dm, smoking, bmi, egfr, bptreat,
+statin, uacr, hba1c, sdi)</p>
+<div id="arguments" class="section level3">
+<h3>Arguments</h3>
+<p><strong>sex:</strong> Sex, numeric.</p>
+<ul>
+<li>0 = male</li>
+<li>1 = female</li>
+</ul>
+<p><strong>age:</strong> Age (30-79 yrs for 10-year risk, 30-59 yrs for
+30-year risk), numeric.</p>
+<p><strong>tc:</strong> Total cholesterol (130-320 mg/dL), numeric.</p>
+<div class="line-block">      <em>Used in the calculation of non-HDL
+cholesterol for input into equations, where non-HDL = TC -
+HDL.</em></div>
+<p><strong>hdl:</strong> High density lipoprotein cholesterol (20-100
+mg/dL), numeric.</p>
+<p><strong>sbp:</strong> Systolic blood pressure (90-200 mmHg),
+numeric.</p>
+<p><strong>dm:</strong> Diabetes status (0 or 1), numeric.</p>
+<ul>
+<li>0 = no history of diabetes</li>
+<li>1 = any history of diabetes</li>
+</ul>
+<p><strong>smoking:</strong> Smoking status (0 or 1), numeric.</p>
+<ul>
+<li>0 = non-smoking individual</li>
+<li>1 = current smoking</li>
+</ul>
+<p><strong>bmi:</strong> Body mass index (18.5-39.9 kg/m^2),
+numeric.</p>
+<p><strong>egfr:</strong> Estimated glomerular filtration rate (&gt;0
+mL/min/1.73m^2),numeric.</p>
+<div class="line-block">      <em>Calculated using the 2021 CKD-EPI
+creatinine equation (Inker et al., 2021).</em></div>
+<p><strong>bptreat:</strong> Treatment for hypertension (0 or 1),
+numeric.</p>
+<ul>
+<li>0 = no treatment</li>
+<li>1 = any treatment</li>
+</ul>
+<p><strong>statin:</strong> Statin use (0 or 1), numeric.</p>
+<ul>
+<li>0 = no statin use</li>
+<li>1 = any statin use</li>
+</ul>
+<p><strong>uacr:</strong> Urine albumin-creatinine ratio (≥0 mg/g),
+numeric. If uacr = NA, missing coefficient will be used for uacr.</p>
+<p><strong>hba1c:</strong> Hemoglobin A1c (&gt;0 percent), numeric. If
+hba1c = NA, missing coefficient will be used for hba1c.</p>
+<p><strong>sdi:</strong> Social deprivation index decile (integer 1-10),
+numeric. If sdi = NA, missing coefficient will be used for sdi.</p>
+<div class="line-block">      <em>From 2015-2019 American Community
+Survey Data (“Social deprivation index”, 2018).</em></div>
+<div id="missing-arguments" class="section level4">
+<h4>Missing arguments</h4>
+<p>Individuals missing any required input variables (sex, age, sbp, dm,
+smoking, egfr, bptreat) will return “NA” since these are required
+variables to calculate risk estimates. Cholesterol variables (tc, hdl,
+statin) are required for total CVD and ASCVD risk calculations while bmi
+is required for HF risk calculation; individuals missing these variables
+will return “NA” only for the calculation of risks requiring the input.
+For the optional add-on equations that incorporate uacr, hba1c, or sdi,
+a missing coefficient is available and may be used when using this
+package. If risk factor levels are out of range based on how this was
+defined in the development of the equations (Khan et al., 2024), a risk
+estimate will not be calculated and the function will return “NA”.</p>
+</div>
+</div>
+<div id="value" class="section level3">
+<h3>Value</h3>
+<p>The ‘AHAprevent’ functions return a data frame containing six
+variables (where “model” refers to “base”, “uacr”, “hba1c”, “sdi”, or
+“full”):</p>
+<ul>
+<li><strong>prevent_model_10yr_CVD:</strong> Predicted 10-year Total CVD
+risk</li>
+<li><strong>prevent_model_30yr_CVD:</strong> Predicted 30-year Total CVD
+risk</li>
+<li><strong>prevent_model_10yr_ASCVD:</strong> Predicted 10-year ASCVD
+risk</li>
+<li><strong>prevent_model_30yr_ASCVD:</strong> Predicted 30-year ASCVD
+risk</li>
+<li><strong>prevent_model_10yr_HF:</strong> Predicted 10-year HF
+risk</li>
+<li><strong>prevent_model_30yr_HF:</strong> Predicted 30-year HF
+risk</li>
+</ul>
+</div>
+<div id="examples" class="section level3">
+<h3>Examples</h3>
+<p>Calculate predicted risks for a 45-year-old woman with a TC of 200
+mg/dL and HDL-C of 60 mg/dL (not on statin therapy), a systolic blood
+pressure of 120 mm Hg (not on anti-hypertensive treatment), has
+diabetes, does not smoke, with a BMI of 25 kg/m^2 and eGFR of 95
+mL/min/1.73m^2.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">prevent_base</span>(<span class="at">sex =</span> <span class="dv">1</span>, <span class="at">age =</span> <span class="dv">45</span>, <span class="at">tc =</span> <span class="dv">200</span>, <span class="at">hdl =</span> <span class="dv">60</span>, <span class="at">sbp =</span> <span class="dv">120</span>, <span class="at">dm =</span> <span class="dv">1</span>, <span class="at">smoking =</span> <span class="dv">0</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>    <span class="at">bmi =</span> <span class="dv">25</span>, <span class="at">egfr =</span> <span class="dv">95</span>, <span class="at">bptreat =</span> <span class="dv">0</span>, <span class="at">statin =</span> <span class="dv">0</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a><span class="co">#&gt;   prevent_base_10yr_CVD prevent_base_10yr_ASCVD prevent_base_10yr_HF</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co">#&gt; 1               3.37941                2.101978             1.698138</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt;   prevent_base_30yr_CVD prevent_base_30yr_ASCVD prevent_base_30yr_HF</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co">#&gt; 1              20.64996                11.99614             12.79447</span></span></code></pre></div>
+<p>Calculate predicted 10-year risks only for 75-year old man with UACR
+= 10 mg/g (no 30-year risks calculated due to age &gt; 75).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">prevent_uacr</span>(<span class="at">sex =</span> <span class="dv">0</span>, <span class="at">age =</span> <span class="dv">75</span>, <span class="at">tc =</span> <span class="dv">240</span>, <span class="at">hdl =</span> <span class="dv">90</span>, <span class="at">sbp =</span> <span class="dv">130</span>, <span class="at">dm =</span> <span class="dv">0</span>, <span class="at">smoking =</span> <span class="dv">0</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>    <span class="at">bmi =</span> <span class="dv">30</span>, <span class="at">egfr =</span> <span class="dv">105</span>, <span class="at">bptreat =</span> <span class="dv">1</span>, <span class="at">statin =</span> <span class="dv">1</span>, <span class="at">uacr =</span> <span class="dv">10</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   prevent_uacr_10yr_CVD prevent_uacr_10yr_ASCVD prevent_uacr_10yr_HF</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; 1              17.49271                10.52928             12.06778</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   prevent_uacr_30yr_CVD prevent_uacr_30yr_ASCVD prevent_uacr_30yr_HF</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 1                    NA                      NA                   NA</span></span></code></pre></div>
+<p>Calculate predicted total CVD and ASCVD risks only for 39-year old
+woman with diabetes and an HbA1c = 8% (no HF risks calculated due to
+missing BMI).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">prevent_hba1c</span>(<span class="at">sex =</span> <span class="dv">1</span>, <span class="at">age =</span> <span class="dv">39</span>, <span class="at">tc =</span> <span class="dv">190</span>, <span class="at">hdl =</span> <span class="dv">50</span>, <span class="at">sbp =</span> <span class="dv">110</span>, <span class="at">dm =</span> <span class="dv">1</span>, <span class="at">smoking =</span> <span class="dv">0</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>    <span class="at">bmi =</span> <span class="cn">NA</span>, <span class="at">egfr =</span> <span class="dv">120</span>, <span class="at">bptreat =</span> <span class="dv">0</span>, <span class="at">statin =</span> <span class="dv">0</span>, <span class="at">hba1c =</span> <span class="dv">8</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;   prevent_hba1c_10yr_CVD prevent_hba1c_10yr_ASCVD prevent_hba1c_10yr_HF</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; 1               2.040985                 1.256887                    NA</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   prevent_hba1c_30yr_CVD prevent_hba1c_30yr_ASCVD prevent_hba1c_30yr_HF</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1               13.27384                 7.310118                    NA</span></span></code></pre></div>
+<p>Calculate predicted HF risks only for 58-year old man with SDI = 8th
+decile (no CVD/ASCVD risks calculated due to missing cholesterol/statin
+variables).</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">prevent_sdi</span>(<span class="at">sex =</span> <span class="dv">0</span>, <span class="at">age =</span> <span class="dv">58</span>, <span class="at">tc =</span> <span class="dv">267</span>, <span class="at">hdl =</span> <span class="cn">NA</span>, <span class="at">sbp =</span> <span class="dv">150</span>, <span class="at">dm =</span> <span class="dv">0</span>, <span class="at">smoking =</span> <span class="dv">0</span>,</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>    <span class="at">bmi =</span> <span class="dv">35</span>, <span class="at">egfr =</span> <span class="dv">45</span>, <span class="at">bptreat =</span> <span class="dv">1</span>, <span class="at">statin =</span> <span class="cn">NA</span>, <span class="at">sdi =</span> <span class="dv">8</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt;   prevent_sdi_10yr_CVD prevent_sdi_10yr_ASCVD prevent_sdi_10yr_HF</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; 1                   NA                     NA            12.52473</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   prevent_sdi_30yr_CVD prevent_sdi_30yr_ASCVD prevent_sdi_30yr_HF</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 1                   NA                     NA            36.45395</span></span></code></pre></div>
+<p>Calculate predicted risks for an existing data frame.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="do">## Create data frame</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>yourdata <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">sex =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">age =</span> <span class="fu">c</span>(<span class="dv">45</span>, <span class="dv">75</span>, <span class="dv">39</span>, <span class="dv">58</span>), <span class="at">tc =</span> <span class="fu">c</span>(<span class="dv">200</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>    <span class="dv">240</span>, <span class="dv">190</span>, <span class="dv">267</span>), <span class="at">hdl =</span> <span class="fu">c</span>(<span class="dv">60</span>, <span class="dv">90</span>, <span class="dv">50</span>, <span class="cn">NA</span>), <span class="at">sbp =</span> <span class="fu">c</span>(<span class="dv">120</span>, <span class="dv">130</span>, <span class="dv">110</span>, <span class="dv">150</span>), <span class="at">dm =</span> <span class="fu">c</span>(<span class="dv">1</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>    <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">smoking =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="at">bmi =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">30</span>, <span class="cn">NA</span>, <span class="dv">35</span>), <span class="at">egfr =</span> <span class="fu">c</span>(<span class="dv">95</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>    <span class="dv">105</span>, <span class="dv">120</span>, <span class="dv">45</span>), <span class="at">bptreat =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>), <span class="at">statin =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="cn">NA</span>), <span class="at">uacr =</span> <span class="fu">c</span>(<span class="dv">150</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>    <span class="dv">10</span>, <span class="dv">500</span>, <span class="dv">45</span>), <span class="at">hba1c =</span> <span class="fu">c</span>(<span class="fl">8.5</span>, <span class="dv">4</span>, <span class="dv">6</span>, <span class="fl">10.5</span>), <span class="at">sdi =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">3</span>, <span class="dv">8</span>, <span class="dv">5</span>))</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="do">## Calculate risk scores for data frame</span></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>riskscores <span class="ot">&lt;-</span> <span class="fu">prevent_full</span>(yourdata<span class="sc">$</span>sex, yourdata<span class="sc">$</span>age, yourdata<span class="sc">$</span>tc, yourdata<span class="sc">$</span>hdl,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>    yourdata<span class="sc">$</span>sbp, yourdata<span class="sc">$</span>dm, yourdata<span class="sc">$</span>smoking, yourdata<span class="sc">$</span>bmi, yourdata<span class="sc">$</span>egfr,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>    yourdata<span class="sc">$</span>bptreat, yourdata<span class="sc">$</span>statin, yourdata<span class="sc">$</span>uacr, yourdata<span class="sc">$</span>hba1c, yourdata<span class="sc">$</span>sdi)</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="do">## Append generated risk scores to original data frame</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>yourdata_riskscores <span class="ot">&lt;-</span> <span class="fu">cbind</span>(yourdata, riskscores)</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="do">## The final data frame</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="fu">print</span>(yourdata_riskscores)</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a><span class="co">#&gt;   sex age  tc hdl sbp dm smoking bmi egfr bptreat statin uacr hba1c sdi</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a><span class="co">#&gt; 1   1  45 200  60 120  1       1  25   95       0      0  150   8.5  10</span></span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a><span class="co">#&gt; 2   0  75 240  90 130  0       0  30  105       1      1   10   4.0   3</span></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a><span class="co">#&gt; 3   1  39 190  50 110  1       0  NA  120       0      0  500   6.0   8</span></span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a><span class="co">#&gt; 4   0  58 267  NA 150  0       0  35   45       1     NA   45  10.5   5</span></span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a><span class="co">#&gt;   prevent_full_10yr_CVD prevent_full_10yr_ASCVD prevent_full_10yr_HF</span></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="co">#&gt; 1              9.387279                5.283784             6.556148</span></span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; 2              13.75566                7.960356             8.705076</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="co">#&gt; 3              3.140486                1.816275                   NA</span></span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt; 4                    NA                      NA             17.08706</span></span>
+<span id="cb5-28"><a href="#cb5-28" tabindex="-1"></a><span class="co">#&gt;   prevent_full_30yr_CVD prevent_full_30yr_ASCVD prevent_full_30yr_HF</span></span>
+<span id="cb5-29"><a href="#cb5-29" tabindex="-1"></a><span class="co">#&gt; 1              35.08789                19.96451             29.08525</span></span>
+<span id="cb5-30"><a href="#cb5-30" tabindex="-1"></a><span class="co">#&gt; 2                    NA                      NA                   NA</span></span>
+<span id="cb5-31"><a href="#cb5-31" tabindex="-1"></a><span class="co">#&gt; 3              16.48341                9.060078                   NA</span></span>
+<span id="cb5-32"><a href="#cb5-32" tabindex="-1"></a><span class="co">#&gt; 4                    NA                      NA             40.33119</span></span></code></pre></div>
+</div>
+</div>
+<div id="citation" class="section level2">
+<h2>Citation</h2>
+<p>After using the ‘AHAprevent’ package, please cite the package as:</p>
+<p>Krishnan, V., Petito, L. C., Huang, X., &amp; Khan, S. S. (2024).
+‘AHAprevent’: AHA PREVENT equations for R. R package version 1.0.0.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<p>Inker, L. A., Eneanya, N. D., Coresh, J., Tighiouart, H., Wang, D.,
+Sang, Y., Crews, D. C., Doria, A., Estrella, M. M., Froissart, M.,
+Grams, M. E., Greene, T., Grubb, A., Gudnason, V., Gutiérrez, O. M.,
+Kalil, R., Karger, A. B., Mauer, M., Navis, G., Nelson, R. G., Poggio,
+E. D., Rodby, R., Rossing, P., Rule, A. D., Selvin, E., Seegmiller, J.
+C., Shlipak, M. G., Torres, V. E., Yang, W., Ballew, S. H., Couture, S.
+J., Powe, N. R., &amp; Levey, A. S., for the Chronic Kidney Disease
+Epidemiology Collaboration (2021). New Creatinine- and Cystatin C-Based
+Equations to Estimate GFR without Race. <em>The New England journal of
+medicine</em>, 385(19), 1737-1749. <a href="https://doi.org/10.1056/NEJMoa2102953" class="uri">https://doi.org/10.1056/NEJMoa2102953</a></p>
+<p>Khan, S. S., Coresh, J., Pencina, M. J., Ndumele, C. E., Rangaswami,
+J., Chow, S. L., Palaniappan, L. P., Sperling, L. S., Virani, S. S., Ho,
+J. E., Neeland, I. J., Tuttle, K. R., Rajgopal Singh, R., Elkind, M. S.
+V., Lloyd-Jones, D. M., &amp; American Heart Association (2023). Novel
+Prediction Equations for Absolute Risk Assessment of Total
+Cardiovascular Disease Incorporating Cardiovascular-Kidney-Metabolic
+Health: A Scientific Statement From the American Heart Association.
+<em>Circulation, 148(24)</em>, 1982–2004. <a href="https://doi.org/10.1161/CIR.0000000000001191" class="uri">https://doi.org/10.1161/CIR.0000000000001191</a></p>
+<p>Khan, S. S., Matsushita, K., Sang, Y., Ballew, S. H., Grams, M. E.,
+Surapaneni, A., Blaha, M. J., Carson, A. P., Chang, A. R., Ciemins, E.,
+Go, A. S., Gutierrez, O. M., Hwang, S. J., Jassal, S. K., Kovesdy, C.
+P., Lloyd-Jones, D. M., Shlipak, M. G., Palaniappan, L. P., Sperling,
+L., Virani, S. S., Tuttle, K., Neeland, I. J., Chow, S. L., Rangaswami,
+J., Pencina, M. J., Ndumele, C. E., &amp; Coresh, J., for the Chronic
+Kidney Disease Prognosis Consortium and the American Heart Association
+Cardiovascular-Kidney-Metabolic Science Advisory Group (2024).
+Development and Validation of the American Heart Association Predicting
+Risk of Cardiovascular Disease EVENTs (PREVENT) Equations.
+<em>Circulation</em>, 149(6), 430-449. <a href="https://doi.org/10.1161/CIRCULATIONAHA.123.067626" class="uri">https://doi.org/10.1161/CIRCULATIONAHA.123.067626</a></p>
+<p><em>Social deprivation index (SDI)</em>. (2018, November 5). Robert
+Graham Center - Policy Studies in Family Medicine &amp; Primary Care. <a href="https://www.graham-center.org/rgc/maps-data-tools/sdi/social-deprivation-index.html" class="uri">https://www.graham-center.org/rgc/maps-data-tools/sdi/social-deprivation-index.html</a></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
