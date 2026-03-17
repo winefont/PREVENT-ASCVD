@@ -1,0 +1,636 @@
+<script src="https://winefont.github.io/PREVENT-ASCVD/web/prevent-engine.js"></script>
+<style>
+  .prevent-calc {
+    --bg: linear-gradient(180deg, #eff8f7 0%, #fffaf3 100%);
+    --surface: rgba(255, 255, 255, 0.94);
+    --border: #d7e3e3;
+    --text: #17323a;
+    --muted: #5c747a;
+    --primary: #0b6b70;
+    --primary-dark: #084f53;
+    --accent: #cf6a2d;
+    --low: #157347;
+    --mid: #b98910;
+    --high: #cf6a2d;
+    --very-high: #b42318;
+    --shadow: 0 24px 60px rgba(23, 50, 58, 0.12);
+    color: var(--text);
+    font-family: Aptos, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    line-height: 1.65;
+  }
+
+  .prevent-calc * { box-sizing: border-box; }
+  .prevent-calc__shell { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  .prevent-calc__hero,
+  .prevent-calc__section,
+  .prevent-calc__results,
+  .prevent-calc__footer {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .prevent-calc__hero {
+    padding: 28px;
+    margin-bottom: 20px;
+    background:
+      radial-gradient(circle at top right, rgba(11, 107, 112, 0.14), transparent 35%),
+      radial-gradient(circle at bottom left, rgba(207, 106, 45, 0.14), transparent 30%),
+      var(--bg);
+  }
+
+  .prevent-calc__eyebrow,
+  .prevent-calc__model {
+    display: inline-flex;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .prevent-calc__eyebrow {
+    background: rgba(11, 107, 112, 0.1);
+    color: var(--primary-dark);
+  }
+
+  .prevent-calc__model {
+    margin-top: 8px;
+    background: rgba(207, 106, 45, 0.12);
+    color: #9a4d1f;
+  }
+
+  .prevent-calc h1,
+  .prevent-calc h2 {
+    margin: 0;
+    font-family: Georgia, "Noto Serif TC", "PMingLiU", serif;
+    line-height: 1.25;
+  }
+
+  .prevent-calc h1 { margin-top: 14px; font-size: clamp(30px, 5vw, 44px); }
+  .prevent-calc__lead { max-width: 760px; margin: 14px 0 18px; color: var(--muted); }
+  .prevent-calc__hero-grid,
+  .prevent-calc__grid { display: grid; gap: 16px; }
+  .prevent-calc__hero-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+  .prevent-calc__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prevent-calc__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .prevent-calc__hero-card,
+  .prevent-calc__field,
+  .prevent-calc__subcard {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.84);
+  }
+
+  .prevent-calc__hero-card strong,
+  .prevent-calc__field label,
+  .prevent-calc__field legend,
+  .prevent-calc__subcard h3 {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .prevent-calc__section { padding: 22px; margin-bottom: 18px; }
+  .prevent-calc__section p,
+  .prevent-calc__hint,
+  .prevent-calc__small,
+  .prevent-calc__footer p { color: var(--muted); }
+  .prevent-calc__hint,
+  .prevent-calc__small { margin: 0; font-size: 13px; }
+
+  .prevent-calc__choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .prevent-calc__choice { position: relative; }
+  .prevent-calc__choice input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+
+  .prevent-calc__choice span,
+  .prevent-calc input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #bdd0d2;
+    border-radius: 14px;
+    background: #fff;
+    font-size: 16px;
+  }
+
+  .prevent-calc__choice span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 12px;
+    font-weight: 700;
+    text-align: center;
+    transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+  }
+
+  .prevent-calc__choice input:checked + span {
+    border-color: var(--primary);
+    background: rgba(11, 107, 112, 0.12);
+    color: var(--primary-dark);
+    transform: translateY(-1px);
+  }
+
+  .prevent-calc__input-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .prevent-calc input[type="number"] { padding: 12px 14px; color: var(--text); }
+  .prevent-calc input[type="number"]:focus,
+  .prevent-calc input[type="radio"]:focus-visible + span,
+  .prevent-calc button:focus-visible {
+    outline: 3px solid rgba(11, 107, 112, 0.2);
+    outline-offset: 2px;
+  }
+
+  .prevent-calc__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .prevent-calc button {
+    border: 0;
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .prevent-calc__button--primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+  .prevent-calc__button--ghost { background: rgba(11, 107, 112, 0.1); color: var(--primary-dark); }
+  .prevent-calc__button--soft { background: rgba(207, 106, 45, 0.12); color: #9a4d1f; }
+
+  .prevent-calc__messages { display: grid; gap: 10px; margin: 18px 0; }
+  .prevent-calc__message {
+    padding: 14px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    border: 1px solid transparent;
+  }
+  .prevent-calc__message strong { display: block; margin-bottom: 4px; }
+  .prevent-calc__message--error { border-color: rgba(180, 35, 24, 0.2); background: rgba(180, 35, 24, 0.08); }
+  .prevent-calc__message--info { border-color: rgba(11, 107, 112, 0.16); background: rgba(11, 107, 112, 0.08); }
+
+  .prevent-calc__results { padding: 22px; }
+  .prevent-calc__results[hidden] { display: none; }
+  .prevent-calc__results-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+  .prevent-calc__table-wrap { overflow-x: auto; }
+  .prevent-calc__table { width: 100%; min-width: 720px; border-collapse: collapse; }
+  .prevent-calc__table th,
+  .prevent-calc__table td { padding: 14px 12px; border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
+  .prevent-calc__table th { font-size: 13px; color: var(--muted); }
+  .prevent-calc__metric { font-weight: 700; }
+  .prevent-calc__metric small { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); }
+  .prevent-calc__risk-cell { display: grid; gap: 8px; }
+  .prevent-calc__risk-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+  .prevent-calc__risk-value { font-size: 28px; font-weight: 800; line-height: 1; }
+  .prevent-calc__risk-badge {
+    display: inline-flex;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .prevent-calc__risk-badge.is-low { background: rgba(21, 115, 71, 0.12); color: var(--low); }
+  .prevent-calc__risk-badge.is-mid { background: rgba(185, 137, 16, 0.16); color: #7f5d00; }
+  .prevent-calc__risk-badge.is-high { background: rgba(207, 106, 45, 0.15); color: var(--high); }
+  .prevent-calc__risk-badge.is-very-high { background: rgba(180, 35, 24, 0.12); color: var(--very-high); }
+  .prevent-calc__risk-badge.is-na { background: rgba(92, 116, 122, 0.14); color: var(--muted); }
+
+  .prevent-calc__bar { height: 8px; border-radius: 999px; background: #e5efef; overflow: hidden; }
+  .prevent-calc__bar > span { display: block; height: 100%; border-radius: inherit; }
+  .prevent-calc__bar > span.is-low { background: linear-gradient(90deg, #9dd9b3, #157347); }
+  .prevent-calc__bar > span.is-mid { background: linear-gradient(90deg, #f0db8b, #b98910); }
+  .prevent-calc__bar > span.is-high { background: linear-gradient(90deg, #f4b184, #cf6a2d); }
+  .prevent-calc__bar > span.is-very-high { background: linear-gradient(90deg, #f4aaa5, #b42318); }
+  .prevent-calc__bar > span.is-na { background: #b8c7ca; }
+
+  .prevent-calc__legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .prevent-calc__legend-item { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+  .prevent-calc__legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .prevent-calc__legend-dot.is-low { background: var(--low); }
+  .prevent-calc__legend-dot.is-mid { background: var(--mid); }
+  .prevent-calc__legend-dot.is-high { background: var(--high); }
+  .prevent-calc__legend-dot.is-very-high { background: var(--very-high); }
+  .prevent-calc__footer { margin-top: 20px; padding: 22px; }
+  .prevent-calc__footer p { margin: 0 0 10px; }
+  .prevent-calc__footer a { color: var(--primary-dark); }
+
+  @media (max-width: 860px) {
+    .prevent-calc__grid--2,
+    .prevent-calc__grid--3,
+    .prevent-calc__results-head { grid-template-columns: 1fr; flex-direction: column; }
+  }
+
+  @media (max-width: 640px) {
+    .prevent-calc__shell { padding: 16px 10px 28px; }
+    .prevent-calc__hero,
+    .prevent-calc__section,
+    .prevent-calc__results,
+    .prevent-calc__footer { padding: 18px; border-radius: 20px; }
+    .prevent-calc__choices { grid-template-columns: 1fr; }
+    .prevent-calc__actions { flex-direction: column; }
+    .prevent-calc button { width: 100%; }
+  }
+</style>
+
+<div class="prevent-calc" data-prevent-calc>
+  <div class="prevent-calc__shell">
+    <section class="prevent-calc__hero" aria-labelledby="prevent-calc-title">
+      <span class="prevent-calc__eyebrow">AHA PREVENT 風險評估工具</span>
+      <h1 id="prevent-calc-title">PREVENT 心血管風險計算機</h1>
+      <p class="prevent-calc__lead">依據美國心臟協會(AHA) PREVENT 方程式，估算 10 年與 30 年的心血管疾病(CVD)、動脈粥狀硬化性心血管疾病(ASCVD)、以及心臟衰竭(HF)風險。</p>
+      <div class="prevent-calc__hero-grid">
+        <div class="prevent-calc__hero-card"><strong>適合誰使用</strong>30 到 79 歲成人，可作為衛教與就醫前準備。</div>
+        <div class="prevent-calc__hero-card"><strong>30 年風險限制</strong>只有 30 到 59 歲會顯示 30 年預估結果。</div>
+        <div class="prevent-calc__hero-card"><strong>重要提醒</strong>本工具僅供教育用途，不能取代醫師診斷與治療建議。</div>
+      </div>
+    </section>
+
+    <form class="prevent-calc__form" novalidate>
+      <section class="prevent-calc__section">
+        <h2>基本資料</h2>
+        <p>先輸入性別與年齡，這會同時影響 eGFR 代算與風險模型選擇。</p>
+        <div class="prevent-calc__grid prevent-calc__grid--2">
+          <fieldset class="prevent-calc__field">
+            <legend>性別(Sex)</legend>
+            <div class="prevent-calc__choices">
+              <label class="prevent-calc__choice"><input type="radio" name="sex" value="0" /><span>男性</span></label>
+              <label class="prevent-calc__choice"><input type="radio" name="sex" value="1" /><span>女性</span></label>
+            </div>
+          </fieldset>
+          <div class="prevent-calc__field">
+            <label for="prevent-age">年齡(Age)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-age" name="age" type="number" min="30" max="79" step="1" /><span>歲</span></div>
+            <p class="prevent-calc__hint">可輸入 30 到 79 歲。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="prevent-calc__section">
+        <h2>健康數據</h2>
+        <p>總膽固醇與 HDL-C 會影響 CVD/ASCVD；BMI 會影響 HF；eGFR 為必要欄位。</p>
+        <div class="prevent-calc__grid prevent-calc__grid--2">
+          <div class="prevent-calc__field">
+            <label for="prevent-tc">總膽固醇(Total Cholesterol)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-tc" name="tc" type="number" min="130" max="320" step="0.1" /><span>mg/dL</span></div>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-hdl">高密度脂蛋白膽固醇(HDL-C)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-hdl" name="hdl" type="number" min="20" max="100" step="0.1" /><span>mg/dL</span></div>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-sbp">收縮壓(SBP)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-sbp" name="sbp" type="number" min="90" max="200" step="0.1" /><span>mmHg</span></div>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-bmi">身體質量指數(BMI)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-bmi" name="bmi" type="number" min="18.5" max="39.9" step="0.1" /><span>kg/m²</span></div>
+            <p class="prevent-calc__hint">若留白，HF 風險不會顯示。</p>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-egfr">腎絲球過濾率(eGFR)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-egfr" name="egfr" type="number" min="1" step="0.1" /><span>mL/min/1.73m²</span></div>
+          </div>
+          <div class="prevent-calc__subcard">
+            <h3>用肌酸酐(Serum Creatinine)代算 eGFR</h3>
+            <p class="prevent-calc__hint">會使用上方性別與年齡，套用 CKD-EPI 2021 公式。</p>
+            <div class="prevent-calc__grid prevent-calc__grid--2">
+              <div class="prevent-calc__field">
+                <label for="prevent-creatinine">血清肌酸酐(Serum Creatinine)</label>
+                <div class="prevent-calc__input-wrap"><input id="prevent-creatinine" name="creatinine" type="number" min="0.1" step="0.01" /><span>mg/dL</span></div>
+              </div>
+              <div class="prevent-calc__field">
+                <label>&nbsp;</label>
+                <button type="button" class="prevent-calc__button--soft" data-action="calc-egfr">代算 eGFR</button>
+                <p class="prevent-calc__small" data-egfr-feedback>先填性別、年齡與肌酸酐即可代算。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="prevent-calc__section">
+        <h2>病史與用藥</h2>
+        <p>請依照目前狀態填寫。</p>
+        <div class="prevent-calc__grid prevent-calc__grid--2">
+          <fieldset class="prevent-calc__field">
+            <legend>糖尿病(Diabetes)</legend>
+            <div class="prevent-calc__choices">
+              <label class="prevent-calc__choice"><input type="radio" name="dm" value="0" /><span>無</span></label>
+              <label class="prevent-calc__choice"><input type="radio" name="dm" value="1" /><span>有</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="prevent-calc__field">
+            <legend>吸菸(Smoking)</legend>
+            <div class="prevent-calc__choices">
+              <label class="prevent-calc__choice"><input type="radio" name="smoking" value="0" /><span>目前未吸菸</span></label>
+              <label class="prevent-calc__choice"><input type="radio" name="smoking" value="1" /><span>目前吸菸</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="prevent-calc__field">
+            <legend>血壓藥物治療(BP Treatment)</legend>
+            <div class="prevent-calc__choices">
+              <label class="prevent-calc__choice"><input type="radio" name="bptreat" value="0" /><span>否</span></label>
+              <label class="prevent-calc__choice"><input type="radio" name="bptreat" value="1" /><span>是</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="prevent-calc__field">
+            <legend>降血脂藥物(Statin)</legend>
+            <div class="prevent-calc__choices">
+              <label class="prevent-calc__choice"><input type="radio" name="statin" value="0" /><span>未使用</span></label>
+              <label class="prevent-calc__choice"><input type="radio" name="statin" value="1" /><span>使用中</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="prevent-calc__section">
+        <h2>進階指標</h2>
+        <p>若同時填入兩項以上，系統會自動改用完整模型(Full)。SDI 僅適用於美國居民。</p>
+        <div class="prevent-calc__grid prevent-calc__grid--3">
+          <div class="prevent-calc__field">
+            <label for="prevent-uacr">尿液白蛋白與肌酸酐比值(UACR)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-uacr" name="uacr" type="number" min="0" step="0.1" /><span>mg/g</span></div>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-hba1c">醣化血色素(HbA1c)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-hba1c" name="hba1c" type="number" min="0.1" step="0.1" /><span>%</span></div>
+          </div>
+          <div class="prevent-calc__field">
+            <label for="prevent-sdi">社會剝奪指數(SDI)</label>
+            <div class="prevent-calc__input-wrap"><input id="prevent-sdi" name="sdi" type="number" min="1" max="10" step="1" /><span>1-10</span></div>
+            <p class="prevent-calc__hint">此指標僅適用於美國居民。</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="prevent-calc__actions">
+        <button type="submit" class="prevent-calc__button--primary">計算風險</button>
+        <button type="button" class="prevent-calc__button--ghost" data-action="fill-demo">載入範例</button>
+        <button type="reset" class="prevent-calc__button--soft">清除表單</button>
+      </div>
+    </form>
+
+    <div class="prevent-calc__messages" data-messages aria-live="polite"></div>
+
+    <section class="prevent-calc__results" data-results hidden tabindex="-1">
+      <div class="prevent-calc__results-head">
+        <div>
+          <h2>風險結果</h2>
+          <span class="prevent-calc__model" data-model-label></span>
+        </div>
+        <p class="prevent-calc__hint">數值為預估機率，不代表一定會發生；請搭配血壓、血脂、血糖與生活型態一起解讀。</p>
+      </div>
+      <div class="prevent-calc__table-wrap">
+        <table class="prevent-calc__table">
+          <thead>
+            <tr>
+              <th>風險類型</th>
+              <th>10 年風險</th>
+              <th>30 年風險</th>
+            </tr>
+          </thead>
+          <tbody data-results-body></tbody>
+        </table>
+      </div>
+      <div class="prevent-calc__legend">
+        <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-low"></span>低風險：小於 5%</span>
+        <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-mid"></span>邊緣風險：5% 到 7.4%</span>
+        <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-high"></span>較高風險：7.5% 到 9.9%</span>
+        <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-very-high"></span>高風險：10% 以上</span>
+      </div>
+    </section>
+
+    <section class="prevent-calc__footer">
+      <p><strong>使用提醒</strong>：本工具供衛教與風險溝通使用，不能取代醫療專業判斷。</p>
+      <p><strong>參考來源</strong>：Khan SS, et al. Circulation. 2024；AHA PREVENT equations；CKD-EPI 2021 creatinine equation。</p>
+      <p><a href="https://www.heart.org/en/professional/quality-improvement/prevent-calculator" target="_blank" rel="noopener noreferrer">查看 AHA PREVENT 官方說明</a></p>
+    </section>
+  </div>
+</div>
+
+<script>
+  (function() {
+    const root = document.querySelector('[data-prevent-calc]');
+    if (!root) return;
+
+    const form = root.querySelector('form');
+    const messagesEl = root.querySelector('[data-messages]');
+    const resultsEl = root.querySelector('[data-results]');
+    const resultsBodyEl = root.querySelector('[data-results-body]');
+    const modelLabelEl = root.querySelector('[data-model-label]');
+    const egfrFeedbackEl = root.querySelector('[data-egfr-feedback]');
+    const demoButton = root.querySelector('[data-action="fill-demo"]');
+    const egfrButton = root.querySelector('[data-action="calc-egfr"]');
+
+    const modelLabels = {
+      base: '基礎模型(Base)',
+      uacr: 'UACR 模型',
+      hba1c: 'HbA1c 模型',
+      sdi: 'SDI 模型',
+      full: '完整模型(Full)'
+    };
+
+    const resultRows = [
+      { key10: 'cvd10', key30: 'cvd30', label: '心血管疾病(CVD)', note: '涵蓋整體心血管事件風險。' },
+      { key10: 'ascvd10', key30: 'ascvd30', label: '動脈粥狀硬化性心血管疾病(ASCVD)', note: '包含心肌梗塞、缺血性中風等粥狀硬化事件。' },
+      { key10: 'hf10', key30: 'hf30', label: '心臟衰竭(HF)', note: '顯示未來發生心臟衰竭的預估機率。' }
+    ];
+
+    const toNumber = (value) => {
+      if (value === '' || value == null) return null;
+      const numeric = Number(value);
+      return Number.isFinite(numeric) ? numeric : null;
+    };
+
+    const getValues = () => {
+      const data = new FormData(form);
+      return {
+        sex: toNumber(data.get('sex')),
+        age: toNumber(data.get('age')),
+        tc: toNumber(data.get('tc')),
+        hdl: toNumber(data.get('hdl')),
+        sbp: toNumber(data.get('sbp')),
+        dm: toNumber(data.get('dm')),
+        smoking: toNumber(data.get('smoking')),
+        bmi: toNumber(data.get('bmi')),
+        egfr: toNumber(data.get('egfr')),
+        bptreat: toNumber(data.get('bptreat')),
+        statin: toNumber(data.get('statin')),
+        uacr: toNumber(data.get('uacr')),
+        hba1c: toNumber(data.get('hba1c')),
+        sdi: toNumber(data.get('sdi')),
+        creatinine: toNumber(data.get('creatinine'))
+      };
+    };
+
+    const formatPercent = (value) => value == null ? '無法計算' : value.toFixed(1) + '%';
+
+    const getBand = (value) => {
+      if (value == null) return { label: '無法計算', className: 'is-na', width: 16 };
+      if (value < 5) return { label: '低風險', className: 'is-low', width: Math.min(value * 8, 100) };
+      if (value < 7.5) return { label: '邊緣風險', className: 'is-mid', width: Math.min(value * 8, 100) };
+      if (value < 10) return { label: '較高風險', className: 'is-high', width: Math.min(value * 8, 100) };
+      return { label: '高風險', className: 'is-very-high', width: Math.min(value * 5, 100) };
+    };
+
+    const renderRiskCell = (value) => {
+      const band = getBand(value);
+      return [
+        '<div class="prevent-calc__risk-cell">',
+          '<div class="prevent-calc__risk-top">',
+            '<span class="prevent-calc__risk-value">', formatPercent(value), '</span>',
+            '<span class="prevent-calc__risk-badge ', band.className, '">', band.label, '</span>',
+          '</div>',
+          '<div class="prevent-calc__bar" aria-hidden="true"><span class="', band.className, '" style="width:', band.width, '%;"></span></div>',
+        '</div>'
+      ].join('');
+    };
+
+    const renderMessages = (items) => {
+      messagesEl.innerHTML = items.map((item) => [
+        '<div class="prevent-calc__message ', item.type === 'error' ? 'prevent-calc__message--error' : 'prevent-calc__message--info', '">',
+          '<strong>', item.title, '</strong>',
+          '<div>', item.body, '</div>',
+        '</div>'
+      ].join('')).join('');
+    };
+
+    const hideResults = () => {
+      resultsEl.hidden = true;
+      resultsBodyEl.innerHTML = '';
+      modelLabelEl.textContent = '';
+    };
+
+    const availabilityNotes = (values, result) => {
+      const notes = [];
+      const atheroMissing =
+        values.tc == null || values.hdl == null || values.statin == null ||
+        values.tc < 130 || values.tc > 320 ||
+        values.hdl < 20 || values.hdl > 100 ||
+        ![0, 1].includes(values.statin);
+      const bmiInvalid = values.bmi == null || values.bmi < 18.5 || values.bmi >= 40;
+
+      if (values.age != null && values.age > 59) {
+        notes.push('30 年風險僅適用 30 到 59 歲，因此本次僅顯示 10 年風險。');
+      }
+      if ((result.cvd10 == null || result.ascvd10 == null) && atheroMissing) {
+        notes.push('若總膽固醇(Total Cholesterol)、HDL-C 或降血脂藥物(Statin)資料不完整，CVD 與 ASCVD 風險會顯示為無法計算。');
+      }
+      if (result.hf10 == null && bmiInvalid) {
+        notes.push('若 BMI 未填寫或超出 18.5 到 39.9，心臟衰竭(HF)風險會顯示為無法計算。');
+      }
+      if (values.sdi != null) {
+        notes.push('社會剝奪指數(SDI)是以美國資料建立，台灣使用者請保守解讀。');
+      }
+      if (result.model === 'full') {
+        notes.push('本次因填入兩項以上進階指標，自動套用完整模型(Full)。');
+      }
+      return notes;
+    };
+
+    const renderResults = (result) => {
+      modelLabelEl.textContent = '目前使用：' + (modelLabels[result.model] || result.model);
+      resultsBodyEl.innerHTML = resultRows.map((row) => [
+        '<tr>',
+          '<th scope="row" class="prevent-calc__metric">', row.label, '<small>', row.note, '</small></th>',
+          '<td>', renderRiskCell(result[row.key10]), '</td>',
+          '<td>', renderRiskCell(result[row.key30]), '</td>',
+        '</tr>'
+      ].join('')).join('');
+      resultsEl.hidden = false;
+      resultsEl.focus();
+    };
+
+    const fillDemo = () => {
+      form.reset();
+      form.querySelector('input[name="sex"][value="1"]').checked = true;
+      form.querySelector('#prevent-age').value = '45';
+      form.querySelector('#prevent-tc').value = '200';
+      form.querySelector('#prevent-hdl').value = '60';
+      form.querySelector('#prevent-sbp').value = '120';
+      form.querySelector('#prevent-bmi').value = '25';
+      form.querySelector('#prevent-egfr').value = '95';
+      form.querySelector('input[name="dm"][value="1"]').checked = true;
+      form.querySelector('input[name="smoking"][value="0"]').checked = true;
+      form.querySelector('input[name="bptreat"][value="0"]').checked = true;
+      form.querySelector('input[name="statin"][value="0"]').checked = true;
+      egfrFeedbackEl.textContent = '已載入範例資料。';
+      renderMessages([{ type: 'info', title: '已載入範例', body: '這組資料來自 AHA PREVENT 套件的示範案例，可直接按「計算風險」。' }]);
+      hideResults();
+    };
+
+    egfrButton.addEventListener('click', () => {
+      if (!window.PREVENT) {
+        egfrFeedbackEl.textContent = '目前無法載入 PREVENT 引擎。';
+        return;
+      }
+
+      const values = getValues();
+      const egfr = window.PREVENT.calcEgfr(values.creatinine, values.age, values.sex);
+      if (egfr == null) {
+        egfrFeedbackEl.textContent = '請先填寫有效的性別、年齡與肌酸酐。';
+        return;
+      }
+
+      form.querySelector('#prevent-egfr').value = egfr.toFixed(2);
+      egfrFeedbackEl.textContent = '已代算 eGFR：' + egfr.toFixed(2) + ' mL/min/1.73m²';
+    });
+
+    demoButton.addEventListener('click', fillDemo);
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!window.PREVENT) {
+        renderMessages([{ type: 'error', title: 'PREVENT 引擎尚未載入', body: '請確認 GitHub Pages 的 prevent-engine.js 已可存取。' }]);
+        hideResults();
+        return;
+      }
+
+      const values = getValues();
+      const validation = window.PREVENT.validate(values);
+
+      if (!validation.valid) {
+        renderMessages(validation.errors.map((error) => ({
+          type: 'error',
+          title: '請先修正欄位',
+          body: error.message
+        })));
+        hideResults();
+        return;
+      }
+
+      const result = window.PREVENT.calculate(values);
+      const infos = validation.errors.map((error) => ({
+        type: error.fatal ? 'error' : 'info',
+        title: error.fatal ? '欄位需要修正' : '計算提醒',
+        body: error.message
+      }));
+
+      availabilityNotes(values, result).forEach((note) => {
+        infos.push({ type: 'info', title: '解讀提醒', body: note });
+      });
+
+      renderMessages(infos);
+      renderResults(result);
+    });
+
+    form.addEventListener('reset', () => {
+      setTimeout(() => {
+        renderMessages([]);
+        egfrFeedbackEl.textContent = '先填性別、年齡與肌酸酐即可代算。';
+        hideResults();
+      }, 0);
+    });
+  })();
+</script>

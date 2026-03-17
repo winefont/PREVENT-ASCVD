@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PREVENT Engine Tests</title>
+    <script src="../prevent-engine.js"></script>
+    <style>
+      :root {
+        --border: #d9e2e8;
+        --text: #16323a;
+        --muted: #60757b;
+        --surface: #ffffff;
+        --ok: #157347;
+        --fail: #b42318;
+        --warn: #9a4d1f;
+        --shadow: 0 18px 40px rgba(22, 50, 58, 0.08);
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #eef6f7 0%, #f9f7f2 100%);
+        color: var(--text);
+        font: 16px/1.6 Aptos, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      }
+
+      .page { max-width: 1080px; margin: 0 auto; padding: 28px 16px 40px; }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 24px;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font: 700 36px/1.2 Georgia, "Noto Serif TC", serif;
+      }
+
+      p { margin: 0; color: var(--muted); }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .metric {
+        padding: 16px;
+        border-radius: 18px;
+        background: #fbfdff;
+        border: 1px solid var(--border);
+      }
+
+      .metric strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 28px;
+        line-height: 1;
+      }
+
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 14px 16px; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
+      th { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.03em; }
+      .status {
+        display: inline-flex;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .pass { background: rgba(21, 115, 71, 0.12); color: var(--ok); }
+      .fail { background: rgba(180, 35, 24, 0.12); color: var(--fail); }
+      .warn { background: rgba(154, 77, 31, 0.14); color: var(--warn); }
+      pre {
+        margin: 8px 0 0;
+        padding: 12px;
+        border-radius: 14px;
+        background: #f6f8fa;
+        border: 1px solid var(--border);
+        white-space: pre-wrap;
+      }
+
+      @media (max-width: 760px) {
+        .summary { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="card">
+        <h1>PREVENT 引擎測試頁</h1>
+        <p>這個頁面會載入 <code>../prevent-engine.js</code>，並以 AHA vignette 範例檢查 JavaScript 結果是否與官方 R 套件一致。</p>
+      </section>
+
+      <section class="card">
+        <div class="summary">
+          <div class="metric">
+            <div>總測試數</div>
+            <strong id="total-count">0</strong>
+            <div>包含 vignette 範例與輔助函式</div>
+          </div>
+          <div class="metric">
+            <div>通過</div>
+            <strong id="pass-count">0</strong>
+            <div>允許誤差：0.0005</div>
+          </div>
+          <div class="metric">
+            <div>失敗</div>
+            <strong id="fail-count">0</strong>
+            <div>失敗時會顯示預期與實際值</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>測試</th>
+              <th>狀態</th>
+              <th>說明</th>
+            </tr>
+          </thead>
+          <tbody id="results-body"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      (function() {
+        const tolerance = 0.0005;
+        const totalEl = document.getElementById('total-count');
+        const passEl = document.getElementById('pass-count');
+        const failEl = document.getElementById('fail-count');
+        const body = document.getElementById('results-body');
+
+        const approxEqual = (actual, expected) => {
+          if (actual == null || expected == null) {
+            return actual === expected;
+          }
+          return Math.abs(actual - expected) <= tolerance;
+        };
+
+        const compareObject = (actual, expected) => {
+          const mismatches = [];
+          Object.keys(expected).forEach((key) => {
+            if (!approxEqual(actual[key], expected[key])) {
+              mismatches.push({ key, expected: expected[key], actual: actual[key] });
+            }
+          });
+          return mismatches;
+        };
+
+        const tests = [
+          {
+            name: 'Base vignette example',
+            description: '45 歲女性基礎模型，應與官方 vignette 相同。',
+            run: () => PREVENT.preventBase({ sex: 1, age: 45, tc: 200, hdl: 60, sbp: 120, dm: 1, smoking: 0, bmi: 25, egfr: 95, bptreat: 0, statin: 0 }),
+            expect: { cvd10: 3.37941, ascvd10: 2.101978, hf10: 1.698138, cvd30: 20.64996, ascvd30: 11.99614, hf30: 12.79447 }
+          },
+          {
+            name: 'UACR vignette example',
+            description: '75 歲男性 UACR 模型，30 年風險應為 null。',
+            run: () => PREVENT.preventUacr({ sex: 0, age: 75, tc: 240, hdl: 90, sbp: 130, dm: 0, smoking: 0, bmi: 30, egfr: 105, bptreat: 1, statin: 1, uacr: 10 }),
+            expect: { cvd10: 17.49271, ascvd10: 10.52928, hf10: 12.06778, cvd30: null, ascvd30: null, hf30: null }
+          },
+          {
+            name: 'HbA1c vignette example',
+            description: 'BMI 缺值時，HF 風險應為 null。',
+            run: () => PREVENT.preventHba1c({ sex: 1, age: 39, tc: 190, hdl: 50, sbp: 110, dm: 1, smoking: 0, bmi: null, egfr: 120, bptreat: 0, statin: 0, hba1c: 8 }),
+            expect: { cvd10: 2.040985, ascvd10: 1.256887, hf10: null, cvd30: 13.27384, ascvd30: 7.310118, hf30: null }
+          },
+          {
+            name: 'SDI vignette example',
+            description: '缺少 HDL 與 Statin 時，只應顯示 HF 風險。',
+            run: () => PREVENT.preventSdi({ sex: 0, age: 58, tc: 267, hdl: null, sbp: 150, dm: 0, smoking: 0, bmi: 35, egfr: 45, bptreat: 1, statin: null, sdi: 8 }),
+            expect: { cvd10: null, ascvd10: null, hf10: 12.52473, cvd30: null, ascvd30: null, hf30: 36.45395 }
+          },
+          {
+            name: 'Full model vignette row 1',
+            description: '三個進階變數同時存在時，應與 vignette data frame 第一列一致。',
+            run: () => PREVENT.preventFull({ sex: 1, age: 45, tc: 200, hdl: 60, sbp: 120, dm: 1, smoking: 1, bmi: 25, egfr: 95, bptreat: 0, statin: 0, uacr: 150, hba1c: 8.5, sdi: 10 }),
+            expect: { cvd10: 9.387279, ascvd10: 5.283784, hf10: 6.556148, cvd30: 35.08789, ascvd30: 19.96451, hf30: 29.08525 }
+          },
+          {
+            name: 'Auto-select chooses full',
+            description: '同時填入兩項以上進階指標時，calculate() 應選用 full。',
+            run: () => PREVENT.calculate({ sex: 1, age: 45, tc: 200, hdl: 60, sbp: 120, dm: 1, smoking: 1, bmi: 25, egfr: 95, bptreat: 0, statin: 0, uacr: 150, hba1c: 8.5 }),
+            assert: (result) => result.model === 'full' ? [] : [{ key: 'model', expected: 'full', actual: result.model }]
+          },
+          {
+            name: 'Validation flags fatal input',
+            description: '核心必要欄位超出範圍時，validate() 應回傳 valid = false。',
+            run: () => PREVENT.validate({ sex: 1, age: 24, sbp: 120, dm: 1, smoking: 0, egfr: 90, bptreat: 0 }),
+            assert: (result) => result.valid === false ? [] : [{ key: 'valid', expected: false, actual: result.valid }]
+          },
+          {
+            name: 'CKD-EPI eGFR helper',
+            description: 'calcEgfr() 應可回傳固定兩位小數。',
+            run: () => PREVENT.calcEgfr(0.8, 45, 1),
+            assert: (result) => approxEqual(result, 92.54) ? [] : [{ key: 'egfr', expected: 92.54, actual: result }]
+          }
+        ];
+
+        let passCount = 0;
+        let failCount = 0;
+
+        body.innerHTML = tests.map((test) => {
+          let mismatches = [];
+
+          try {
+            const output = test.run();
+            mismatches = typeof test.assert === 'function' ? test.assert(output) : compareObject(output, test.expect);
+          } catch (error) {
+            mismatches = [{ key: 'exception', expected: 'no error', actual: error && error.message ? error.message : String(error) }];
+          }
+
+          if (mismatches.length === 0) {
+            passCount += 1;
+          } else {
+            failCount += 1;
+          }
+
+          const detail = mismatches.length === 0
+            ? '<span class="status warn">比對成功</span>'
+            : '<pre>' + mismatches.map((item) => item.key + ': expected=' + item.expected + ', actual=' + item.actual).join('\n') + '</pre>';
+
+          return [
+            '<tr>',
+              '<td><strong>', test.name, '</strong></td>',
+              '<td><span class="status ', mismatches.length === 0 ? 'pass' : 'fail', '">', mismatches.length === 0 ? 'PASS' : 'FAIL', '</span></td>',
+              '<td>', test.description, detail, '</td>',
+            '</tr>'
+          ].join('');
+        }).join('');
+
+        totalEl.textContent = String(tests.length);
+        passEl.textContent = String(passCount);
+        failEl.textContent = String(failCount);
+      })();
+    </script>
+  </body>
+</html>
