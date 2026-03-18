@@ -131,10 +131,11 @@
 
   .prevent-calc__result-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
   }
 
   .prevent-calc__risk-pairs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .prevent-calc__hero-card,
@@ -353,6 +354,7 @@
     justify-content: space-between;
     gap: 10px;
     align-items: center;
+    flex-wrap: wrap;
   }
 
   .prevent-calc__risk-value {
@@ -477,6 +479,10 @@
     .prevent-calc__grid--3,
     .prevent-calc__result-grid {
       grid-template-columns: 1fr;
+    }
+
+    .prevent-calc__risk-pairs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
