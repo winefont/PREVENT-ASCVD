@@ -1,171 +1,162 @@
 # PREVENT-ASCVD Risk Calculator
 
 ## Project Overview
-A web-based cardiovascular risk calculator implementing the AHA PREVENT (Predicting Risk of cardiovascular disease EVENTs) equations. The calculator allows users to input their health measurements and receive 10-year and 30-year risk estimates for CVD, ASCVD, and Heart Failure.
+- Web-based cardiovascular risk calculator implementing the AHA PREVENT (Predicting Risk of cardiovascular disease EVENTs) equations.
+- The product is aimed at Taiwan-based general public users with no medical background.
+- All UI copy must be in Traditional Chinese used in Taiwan.
+- Medical labels should be shown bilingually in the form `中文名稱(English abbreviation)`.
 
-## Target Audience
-- Taiwan-based general public (no medical background)
-- All UI text in Traditional Chinese (繁體中文), Taiwan usage
-- Medical terms displayed bilingually: `中文名稱(English abbreviation)`
+## Current Deployment Model
+- The current production-style setup is Cloudways + WordPress.
+- `web/prevent-engine.js` is uploaded to the website as a standalone public JavaScript file.
+- Current expected public URL: `https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js`
+- Current expected server path: `/public_html/prevent-ascvd/prevent-engine.js`
+- `web/prevent-calculator.html` is a WordPress-ready HTML fragment pasted into a Custom HTML block.
+- If the engine hosting URL changes, update the `<script src>` in `web/prevent-calculator.html` and update the documentation in `README.md` at the same time.
 
-## Architecture
-
-### 2-File Separation (JS Engine + HTML Frontend)
-The code is split into two files to keep the WordPress page lightweight:
-
-- **`web/prevent-engine.js`** — Pure calculation engine (all PREVENT equations + eGFR calculator + validation). Hosted on **GitHub Pages** as a free CDN. No UI code.
-- **`web/prevent-calculator.html`** — Frontend UI with inline CSS and minimal inline JS for form handling. Loads the engine via `<script src>`. Pasted into WordPress Custom HTML block.
-
-All calculations are performed client-side in JavaScript. No server, API, or database required.
-
-### Key Files
-```
+## Key Files
+```text
 PREVENT-ASCVD/
-├── AGENTS.md                    # This file
-├── DEVELOPMENT_PLAN.md          # Implementation plan
-├── PREVENT/                     # Original AHA PREVENT R & STATA packages (reference)
-│   ├── R/AHAprevent/R/AHA_prevent_equations.R   # Source of truth for coefficients
-│   └── AHA_prevent_STATA/       # STATA implementation (reference)
-├── Docs/                        # AHA FAQ documents
-├── web/                         # Web calculator (our code)
-│   ├── prevent-engine.js        # Calculation engine (pure JS, no UI)
-│   ├── prevent-calculator.html  # Frontend UI (inline CSS + minimal inline JS)
-│   └── test/
-│       └── test-calculations.html  # Test page to verify JS matches R output
+├── AGENTS.md
+├── README.md
+├── Docs/
+│   └── PREVENT.md
+├── PREVENT/
+│   ├── R/AHAprevent/R/AHA_prevent_equations.R
+│   └── AHA_prevent_STATA/
+├── scripts/
+│   └── generate-prevent-engine.js
+└── web/
+    ├── prevent-engine.js
+    ├── prevent-calculator.html
+    └── test/
+        └── test-calculations.html
 ```
 
-### Hosting & Deployment
-- `prevent-engine.js` → pushed to this repo, served via GitHub Pages
-  - URL pattern: `https://<username>.github.io/PREVENT-ASCVD/web/prevent-engine.js`
-- `prevent-calculator.html` → content (without `<html>`/`<head>`/`<body>`) pasted into WordPress Custom HTML block
-  - The `<script src="...">` tag in the HTML points to the GitHub Pages URL for the JS engine
+## File Responsibilities
+- `web/prevent-engine.js`
+  - Pure calculation engine only.
+  - No DOM access.
+  - Must work in both browser and Node.js.
+  - Exposes the global `PREVENT` object in browser and `module.exports` in Node.
+- `web/prevent-calculator.html`
+  - WordPress-ready HTML fragment with inline CSS and inline UI JavaScript.
+  - Handles DOM rendering, form events, eGFR helper, validation display, and result presentation.
+  - Must remain scoped with the `.prevent-calc` prefix to avoid theme conflicts.
+- `scripts/generate-prevent-engine.js`
+  - Regenerates `web/prevent-engine.js` from the official AHA R source file.
+- `web/test/test-calculations.html`
+  - Browser-based regression test page for vignette cases and helper checks.
 
-### prevent-engine.js API
-The engine exposes a global `PREVENT` object:
+## Product Requirements
+- Keep SDI in the calculator because the licensed AHA PREVENT model includes it.
+- Label SDI clearly as U.S.-specific data:
+  - `社會剝奪指數(SDI，美國資料)`
+  - Explain that Taiwan currently has no directly corresponding standard dataset.
+  - Recommend leaving it blank for non-U.S. users.
+- The results area must be mobile-friendly.
+  - Do not rely on wide tables that require horizontal scrolling on phones.
+  - Prefer stacked cards or responsive panels for 10-year and 30-year risk display.
+- The calculator must include clear educational and medical disclaimers.
+- The page must include licensing notice for `萬灃國際有限公司` near the top and bottom.
+- The page must clearly state that the licensed AHA PREVENT source code is for noncommercial use on this page and should not be copied or reused for commercial purposes.
+
+## UI and Content Guidance
+- Use clear, plain-language Traditional Chinese suitable for the Taiwan public.
+- Preserve bilingual medical terms such as:
+  - `總膽固醇(Total Cholesterol)`
+  - `醣化血色素(HbA1c)`
+  - `腎絲球過濾率(eGFR)`
+- Keep the current informational structure unless the user asks otherwise:
+  - top hero / overview
+  - usage suitability and exclusion notes
+  - calculator form
+  - mobile-friendly results
+  - bottom explanatory and licensing section
+- Do not remove the licensing notice or SDI field unless the user explicitly requests it.
+- Do not replace SDI with Taiwan ADI or any local socioeconomic index while still calling the result official PREVENT. If a local adaptation is ever added, it must be clearly separated and labeled as a modified model.
+
+## PREVENT Engine API
+The engine exposes:
+
 ```js
-PREVENT.calculate(params)    // Auto-selects best equation, returns risk results
-PREVENT.validate(params)     // Returns { valid: bool, errors: [] }
-PREVENT.calcEgfr(creatinine, age, sex)  // CKD-EPI 2021 eGFR calculator
-PREVENT.preventBase(params)  // Base equation directly
-PREVENT.preventUacr(params)  // Base + UACR equation
-PREVENT.preventHba1c(params) // Base + HbA1c equation
-PREVENT.preventSdi(params)   // Base + SDI equation
-PREVENT.preventFull(params)  // Full equation (all optional vars)
+PREVENT.calculate(params)
+PREVENT.validate(params)
+PREVENT.calcEgfr(creatinine, age, sex)
+PREVENT.preventBase(params)
+PREVENT.preventUacr(params)
+PREVENT.preventHba1c(params)
+PREVENT.preventSdi(params)
+PREVENT.preventFull(params)
 ```
 
-**Parameter object shape:**
+### Parameter Shape
 ```js
 {
-  sex,       // 0=male, 1=female (required)
-  age,       // 30-79 (required)
-  tc,        // total cholesterol, 130-320 mg/dL (for CVD/ASCVD)
-  hdl,       // HDL cholesterol, 20-100 mg/dL (for CVD/ASCVD)
-  sbp,       // systolic BP, 90-200 mmHg (required)
-  dm,        // diabetes, 0 or 1 (required)
-  smoking,   // 0 or 1 (required)
-  bmi,       // 18.5-39.9 kg/m² (for HF)
-  egfr,      // >0 mL/min/1.73m² (required)
-  bptreat,   // BP treatment, 0 or 1 (required)
-  statin,    // statin use, 0 or 1 (for CVD/ASCVD)
-  uacr,      // ≥0 mg/g (optional, null if not provided)
-  hba1c,     // >0% (optional, null if not provided)
-  sdi        // 1-10 (optional, US-only, null if not provided)
+  sex,       // 0=male, 1=female
+  age,       // 30-79
+  tc,        // 130-320 mg/dL, needed for CVD/ASCVD
+  hdl,       // 20-100 mg/dL, needed for CVD/ASCVD
+  sbp,       // 90-200 mmHg
+  dm,        // 0 or 1
+  smoking,   // 0 or 1
+  bmi,       // 18.5-39.9 kg/m², needed for HF
+  egfr,      // >0 mL/min/1.73m²
+  bptreat,   // 0 or 1
+  statin,    // 0 or 1, needed for CVD/ASCVD
+  uacr,      // >=0 mg/g or null
+  hba1c,     // >0% or null
+  sdi        // 1-10 or null
 }
 ```
 
-**Return object shape:**
+### Return Shape
 ```js
 {
-  model,     // string: "base", "uacr", "hba1c", "sdi", or "full"
-  cvd10,     // 10-year CVD risk % (or null if not calculable)
-  cvd30,     // 30-year CVD risk %
-  ascvd10,   // 10-year ASCVD risk %
-  ascvd30,   // 30-year ASCVD risk %
-  hf10,      // 10-year HF risk %
-  hf30       // 30-year HF risk %
+  model,     // "base" | "uacr" | "hba1c" | "sdi" | "full"
+  cvd10,
+  cvd30,
+  ascvd10,
+  ascvd30,
+  hf10,
+  hf30
 }
 ```
 
-## PREVENT Equations Overview
+## Model Selection Logic
+- No optional fields -> `base`
+- Only `uacr` -> `uacr`
+- Only `hba1c` -> `hba1c`
+- Only `sdi` -> `sdi`
+- Any combination of 2 or more optional predictors -> `full`
 
-### Five Equation Variants
-1. **Base** — core risk factors only
-2. **UACR** — base + urine albumin-creatinine ratio
-3. **HbA1c** — base + hemoglobin A1c
-4. **SDI** — base + social deprivation index (US-only)
-5. **Full** — base + UACR + HbA1c + SDI
+## Validation and Interpretation Rules
+- Coefficients and formulas must exactly match `PREVENT/R/AHAprevent/R/AHA_prevent_equations.R`.
+- Validation ranges must follow the R source logic.
+- `null` in JavaScript corresponds to `NA` in the R package for optional values.
+- 30-year estimates are only valid for ages 30-59.
+- CVD and ASCVD outputs require valid `tc`, `hdl`, and `statin`.
+- HF outputs require valid `bmi`.
+- When inputs are missing or out of scope, the UI should explain why a specific output is unavailable.
+- SDI should remain usable in code, but UI copy must warn that Taiwan lacks directly corresponding official SDI data.
 
-### Auto-Selection Logic
-The `PREVENT.calculate()` function picks the equation automatically:
-- No optional fields → `base`
-- Only UACR → `uacr`
-- Only HbA1c → `hba1c`
-- Only SDI → `sdi`
-- UACR + HbA1c + SDI (any combination of 2+) → `full`
-
-### Input Parameters
-| Parameter | Range | Required |
-|-----------|-------|----------|
-| Sex (性別) | Male/Female | Yes |
-| Age (年齡) | 30-79 (10yr), 30-59 (30yr) | Yes |
-| Total Cholesterol (總膽固醇) | 130-320 mg/dL | For CVD/ASCVD |
-| HDL Cholesterol (高密度脂蛋白膽固醇) | 20-100 mg/dL | For CVD/ASCVD |
-| Systolic BP (收縮壓) | 90-200 mmHg | Yes |
-| Diabetes (糖尿病) | Yes/No | Yes |
-| Smoking (吸菸) | Yes/No | Yes |
-| BMI (身體質量指數) | 18.5-39.9 kg/m² | For HF |
-| eGFR (腎絲球過濾率) | >0 mL/min/1.73m² | Yes |
-| BP Treatment (血壓藥物治療) | Yes/No | Yes |
-| Statin Use (降血脂藥物) | Yes/No | For CVD/ASCVD |
-| UACR (尿液白蛋白與肌酸酐比值) | ≥0 mg/g | Optional |
-| HbA1c (醣化血色素) | >0% | Optional |
-| SDI (社會剝奪指數) | 1-10 | Optional, US-only |
-
-### Output
-- 10-year and 30-year predicted risk (%) for:
-  - Total CVD (心血管疾病)
-  - ASCVD (動脈粥狀硬化性心血管疾病)
-  - Heart Failure (心臟衰竭)
-
-### Core Formula
+## Testing and Verification
+- Use `web/test/test-calculations.html` to compare against published vignette examples.
+- Regenerate the engine with:
+```bash
+node scripts/generate-prevent-engine.js
 ```
-Risk% = 100 × exp(log_odds) / (1 + exp(log_odds))
+- Quick Node.js sanity check:
+```bash
+node -e "const PREVENT=require('./web/prevent-engine.js'); console.log(PREVENT.calcEgfr(0.8,45,1));"
 ```
-Where `log_odds` is a linear combination of transformed risk factors with sex-specific coefficients.
+- Before finishing calculator UI changes:
+  - verify inline script parsing
+  - verify the engine still loads from the configured URL
+  - verify mobile layout does not require horizontal scrolling
+  - verify licensing and SDI notes are still present
 
-## Development Guidelines
-
-### Code Style
-- JavaScript: ES6+, use `const`/`let`, arrow functions
-- CSS: Use CSS custom properties for theming
-- HTML: Semantic HTML5, ARIA attributes for accessibility
-- All user-facing strings in Traditional Chinese (Taiwan)
-- Medical terms: always show both Chinese and English, e.g. `醣化血色素(HbA1c)`
-
-### File Responsibilities
-- **prevent-engine.js**: Zero DOM access. Pure math + validation. Must work in Node.js or browser.
-- **prevent-calculator.html**: All DOM manipulation, event handling, UI rendering. Calls `PREVENT.*` functions from the engine.
-
-### Calculation Accuracy
-- All coefficients must exactly match the R source: `PREVENT/R/AHAprevent/R/AHA_prevent_equations.R`
-- Validation ranges must match R code's validation logic
-- Use the R code's test examples in vignettes to verify output
-- `null` in JS corresponds to `NA` in R for optional parameters
-
-### WordPress Compatibility
-- The HTML file content (without `<html>`, `<head>`, `<body>` tags) is pasted into a WordPress Custom HTML block
-- CSS must be scoped with `.prevent-calc` prefix to avoid WP theme conflicts
-- The only external dependency is the `<script src>` for the engine JS (hosted on GitHub Pages)
-- Inline CSS in `<style>` tag, inline UI JS in `<script>` tag
-
-### Testing
-- `web/test/test-calculations.html` loads `prevent-engine.js` and runs automated assertions
-- Compare JS output against R package examples from vignettes
-- Test edge cases: boundary values, missing optional fields, out-of-range inputs
-- Test on mobile viewport sizes
-
-## Important Notes
-- SDI is US-only; show with a note for Taiwan users: "此指標僅適用於美國居民"
-- eGFR can be entered directly or calculated from creatinine using CKD-EPI 2021
-- The calculator is for educational purposes, not medical diagnosis
-- Include appropriate medical disclaimer
+## Source of Truth
+- Official formulas: `PREVENT/R/AHAprevent/R/AHA_prevent_equations.R`
+- Supporting AHA explainer used in content decisions: `Docs/PREVENT.md`
+- Current public-facing calculator fragment: `web/prevent-calculator.html`

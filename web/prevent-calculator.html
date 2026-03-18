@@ -1,34 +1,45 @@
 <script src="https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js"></script>
+
 <style>
   .prevent-calc {
-    --bg: linear-gradient(180deg, #eff8f7 0%, #fffaf3 100%);
-    --surface: rgba(255, 255, 255, 0.94);
-    --border: #d7e3e3;
-    --text: #17323a;
-    --muted: #5c747a;
-    --primary: #0b6b70;
-    --primary-dark: #084f53;
-    --accent: #cf6a2d;
-    --low: #157347;
-    --mid: #b98910;
-    --high: #cf6a2d;
-    --very-high: #b42318;
-    --shadow: 0 24px 60px rgba(23, 50, 58, 0.12);
-    color: var(--text);
+    --pc-bg: linear-gradient(180deg, #eff8f7 0%, #fffaf3 100%);
+    --pc-surface: rgba(255, 255, 255, 0.95);
+    --pc-border: #d7e3e3;
+    --pc-text: #17323a;
+    --pc-muted: #5b747a;
+    --pc-primary: #0b6b70;
+    --pc-primary-dark: #084f53;
+    --pc-accent: #cf6a2d;
+    --pc-low: #157347;
+    --pc-mid: #b98910;
+    --pc-high: #cf6a2d;
+    --pc-very-high: #b42318;
+    --pc-shadow: 0 24px 60px rgba(23, 50, 58, 0.12);
+    color: var(--pc-text);
     font-family: Aptos, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
     line-height: 1.65;
   }
 
-  .prevent-calc * { box-sizing: border-box; }
-  .prevent-calc__shell { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  .prevent-calc *,
+  .prevent-calc *::before,
+  .prevent-calc *::after {
+    box-sizing: border-box;
+  }
+
+  .prevent-calc__shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+  }
+
   .prevent-calc__hero,
   .prevent-calc__section,
   .prevent-calc__results,
   .prevent-calc__footer {
-    background: var(--surface);
-    border: 1px solid var(--border);
+    background: var(--pc-surface);
+    border: 1px solid var(--pc-border);
     border-radius: 24px;
-    box-shadow: var(--shadow);
+    box-shadow: var(--pc-shadow);
   }
 
   .prevent-calc__hero {
@@ -37,7 +48,7 @@
     background:
       radial-gradient(circle at top right, rgba(11, 107, 112, 0.14), transparent 35%),
       radial-gradient(circle at bottom left, rgba(207, 106, 45, 0.14), transparent 30%),
-      var(--bg);
+      var(--pc-bg);
   }
 
   .prevent-calc__eyebrow,
@@ -51,7 +62,7 @@
 
   .prevent-calc__eyebrow {
     background: rgba(11, 107, 112, 0.1);
-    color: var(--primary-dark);
+    color: var(--pc-primary-dark);
   }
 
   .prevent-calc__model {
@@ -61,46 +72,132 @@
   }
 
   .prevent-calc h1,
-  .prevent-calc h2 {
+  .prevent-calc h2,
+  .prevent-calc h3 {
     margin: 0;
     font-family: Georgia, "Noto Serif TC", "PMingLiU", serif;
     line-height: 1.25;
   }
 
-  .prevent-calc h1 { margin-top: 14px; font-size: clamp(30px, 5vw, 44px); }
-  .prevent-calc__lead { max-width: 760px; margin: 14px 0 18px; color: var(--muted); }
+  .prevent-calc h1 {
+    margin-top: 14px;
+    font-size: clamp(30px, 5vw, 44px);
+  }
+
+  .prevent-calc__lead {
+    max-width: 820px;
+    margin: 14px 0 18px;
+    color: var(--pc-muted);
+  }
+
+  .prevent-calc__notice {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid rgba(11, 107, 112, 0.12);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.74);
+  }
+
+  .prevent-calc__notice p {
+    margin: 0;
+    color: var(--pc-text);
+    font-size: 14px;
+  }
+
   .prevent-calc__hero-grid,
-  .prevent-calc__grid { display: grid; gap: 16px; }
-  .prevent-calc__hero-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-  .prevent-calc__grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prevent-calc__grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prevent-calc__grid,
+  .prevent-calc__info-grid,
+  .prevent-calc__result-grid,
+  .prevent-calc__risk-pairs {
+    display: grid;
+    gap: 16px;
+  }
+
+  .prevent-calc__hero-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+
+  .prevent-calc__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prevent-calc__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prevent-calc__info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .prevent-calc__result-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .prevent-calc__risk-pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   .prevent-calc__hero-card,
   .prevent-calc__field,
-  .prevent-calc__subcard {
+  .prevent-calc__subcard,
+  .prevent-calc__info-card,
+  .prevent-calc__result-card,
+  .prevent-calc__risk-panel {
+    min-width: 0;
     padding: 16px;
     border-radius: 18px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--pc-border);
     background: rgba(255, 255, 255, 0.84);
   }
 
   .prevent-calc__hero-card strong,
   .prevent-calc__field label,
   .prevent-calc__field legend,
-  .prevent-calc__subcard h3 {
+  .prevent-calc__subcard h3,
+  .prevent-calc__info-card h3,
+  .prevent-calc__result-card h3,
+  .prevent-calc__risk-panel h4 {
     display: block;
     margin: 0 0 6px;
     font-size: 15px;
     font-weight: 700;
   }
 
-  .prevent-calc__section { padding: 22px; margin-bottom: 18px; }
+  .prevent-calc__risk-panel h4 {
+    font-family: inherit;
+  }
+
+  .prevent-calc__section {
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
   .prevent-calc__section p,
   .prevent-calc__hint,
   .prevent-calc__small,
-  .prevent-calc__footer p { color: var(--muted); }
+  .prevent-calc__footer p,
+  .prevent-calc__info-card p,
+  .prevent-calc__hero-card,
+  .prevent-calc__risk-panel p {
+    color: var(--pc-muted);
+  }
+
   .prevent-calc__hint,
-  .prevent-calc__small { margin: 0; font-size: 13px; }
+  .prevent-calc__small,
+  .prevent-calc__risk-panel p {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .prevent-calc__list {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: var(--pc-muted);
+  }
+
+  .prevent-calc__list li + li {
+    margin-top: 6px;
+  }
 
   .prevent-calc__choices {
     display: grid;
@@ -108,8 +205,16 @@
     gap: 10px;
   }
 
-  .prevent-calc__choice { position: relative; }
-  .prevent-calc__choice input { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .prevent-calc__choice {
+    position: relative;
+  }
+
+  .prevent-calc__choice input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
 
   .prevent-calc__choice span,
   .prevent-calc input[type="number"] {
@@ -133,9 +238,9 @@
   }
 
   .prevent-calc__choice input:checked + span {
-    border-color: var(--primary);
+    border-color: var(--pc-primary);
     background: rgba(11, 107, 112, 0.12);
-    color: var(--primary-dark);
+    color: var(--pc-primary-dark);
     transform: translateY(-1px);
   }
 
@@ -146,7 +251,11 @@
     align-items: center;
   }
 
-  .prevent-calc input[type="number"] { padding: 12px 14px; color: var(--text); }
+  .prevent-calc input[type="number"] {
+    padding: 12px 14px;
+    color: var(--pc-text);
+  }
+
   .prevent-calc input[type="number"]:focus,
   .prevent-calc input[type="radio"]:focus-visible + span,
   .prevent-calc button:focus-visible {
@@ -154,7 +263,12 @@
     outline-offset: 2px;
   }
 
-  .prevent-calc__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .prevent-calc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
   .prevent-calc button {
     border: 0;
     border-radius: 999px;
@@ -164,34 +278,90 @@
     cursor: pointer;
   }
 
-  .prevent-calc__button--primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
-  .prevent-calc__button--ghost { background: rgba(11, 107, 112, 0.1); color: var(--primary-dark); }
-  .prevent-calc__button--soft { background: rgba(207, 106, 45, 0.12); color: #9a4d1f; }
+  .prevent-calc__button--primary {
+    background: linear-gradient(135deg, var(--pc-primary), var(--pc-primary-dark));
+    color: #fff;
+  }
 
-  .prevent-calc__messages { display: grid; gap: 10px; margin: 18px 0; }
+  .prevent-calc__button--ghost {
+    background: rgba(11, 107, 112, 0.1);
+    color: var(--pc-primary-dark);
+  }
+
+  .prevent-calc__button--soft {
+    background: rgba(207, 106, 45, 0.12);
+    color: #9a4d1f;
+  }
+
+  .prevent-calc__messages {
+    display: grid;
+    gap: 10px;
+    margin: 18px 0;
+  }
+
   .prevent-calc__message {
     padding: 14px 16px;
     border-radius: 18px;
     font-size: 14px;
     border: 1px solid transparent;
   }
-  .prevent-calc__message strong { display: block; margin-bottom: 4px; }
-  .prevent-calc__message--error { border-color: rgba(180, 35, 24, 0.2); background: rgba(180, 35, 24, 0.08); }
-  .prevent-calc__message--info { border-color: rgba(11, 107, 112, 0.16); background: rgba(11, 107, 112, 0.08); }
 
-  .prevent-calc__results { padding: 22px; }
-  .prevent-calc__results[hidden] { display: none; }
-  .prevent-calc__results-head { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
-  .prevent-calc__table-wrap { overflow-x: auto; }
-  .prevent-calc__table { width: 100%; min-width: 720px; border-collapse: collapse; }
-  .prevent-calc__table th,
-  .prevent-calc__table td { padding: 14px 12px; border-top: 1px solid var(--border); vertical-align: top; text-align: left; }
-  .prevent-calc__table th { font-size: 13px; color: var(--muted); }
-  .prevent-calc__metric { font-weight: 700; }
-  .prevent-calc__metric small { display: block; margin-top: 4px; font-weight: 400; color: var(--muted); }
-  .prevent-calc__risk-cell { display: grid; gap: 8px; }
-  .prevent-calc__risk-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-  .prevent-calc__risk-value { font-size: 28px; font-weight: 800; line-height: 1; }
+  .prevent-calc__message strong {
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .prevent-calc__message--error {
+    border-color: rgba(180, 35, 24, 0.2);
+    background: rgba(180, 35, 24, 0.08);
+  }
+
+  .prevent-calc__message--info {
+    border-color: rgba(11, 107, 112, 0.16);
+    background: rgba(11, 107, 112, 0.08);
+  }
+
+  .prevent-calc__results {
+    padding: 22px;
+  }
+
+  .prevent-calc__results[hidden] {
+    display: none;
+  }
+
+  .prevent-calc__results-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .prevent-calc__result-card > p {
+    margin: 0 0 14px;
+    color: var(--pc-muted);
+    font-size: 14px;
+  }
+
+  .prevent-calc__risk-cell {
+    display: grid;
+    gap: 8px;
+  }
+
+  .prevent-calc__risk-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .prevent-calc__risk-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--pc-text);
+  }
+
   .prevent-calc__risk-badge {
     display: inline-flex;
     border-radius: 999px;
@@ -199,59 +369,206 @@
     font-size: 12px;
     font-weight: 700;
   }
-  .prevent-calc__risk-badge.is-low { background: rgba(21, 115, 71, 0.12); color: var(--low); }
-  .prevent-calc__risk-badge.is-mid { background: rgba(185, 137, 16, 0.16); color: #7f5d00; }
-  .prevent-calc__risk-badge.is-high { background: rgba(207, 106, 45, 0.15); color: var(--high); }
-  .prevent-calc__risk-badge.is-very-high { background: rgba(180, 35, 24, 0.12); color: var(--very-high); }
-  .prevent-calc__risk-badge.is-na { background: rgba(92, 116, 122, 0.14); color: var(--muted); }
 
-  .prevent-calc__bar { height: 8px; border-radius: 999px; background: #e5efef; overflow: hidden; }
-  .prevent-calc__bar > span { display: block; height: 100%; border-radius: inherit; }
-  .prevent-calc__bar > span.is-low { background: linear-gradient(90deg, #9dd9b3, #157347); }
-  .prevent-calc__bar > span.is-mid { background: linear-gradient(90deg, #f0db8b, #b98910); }
-  .prevent-calc__bar > span.is-high { background: linear-gradient(90deg, #f4b184, #cf6a2d); }
-  .prevent-calc__bar > span.is-very-high { background: linear-gradient(90deg, #f4aaa5, #b42318); }
-  .prevent-calc__bar > span.is-na { background: #b8c7ca; }
+  .prevent-calc__risk-badge.is-low {
+    background: rgba(21, 115, 71, 0.12);
+    color: var(--pc-low);
+  }
 
-  .prevent-calc__legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
-  .prevent-calc__legend-item { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
-  .prevent-calc__legend-dot { width: 10px; height: 10px; border-radius: 50%; }
-  .prevent-calc__legend-dot.is-low { background: var(--low); }
-  .prevent-calc__legend-dot.is-mid { background: var(--mid); }
-  .prevent-calc__legend-dot.is-high { background: var(--high); }
-  .prevent-calc__legend-dot.is-very-high { background: var(--very-high); }
-  .prevent-calc__footer { margin-top: 20px; padding: 22px; }
-  .prevent-calc__footer p { margin: 0 0 10px; }
-  .prevent-calc__footer a { color: var(--primary-dark); }
+  .prevent-calc__risk-badge.is-mid {
+    background: rgba(185, 137, 16, 0.16);
+    color: #7f5d00;
+  }
+
+  .prevent-calc__risk-badge.is-high {
+    background: rgba(207, 106, 45, 0.15);
+    color: var(--pc-high);
+  }
+
+  .prevent-calc__risk-badge.is-very-high {
+    background: rgba(180, 35, 24, 0.12);
+    color: var(--pc-very-high);
+  }
+
+  .prevent-calc__risk-badge.is-na {
+    background: rgba(92, 116, 122, 0.14);
+    color: var(--pc-muted);
+  }
+
+  .prevent-calc__bar {
+    height: 8px;
+    border-radius: 999px;
+    background: #e5efef;
+    overflow: hidden;
+  }
+
+  .prevent-calc__bar > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+  }
+
+  .prevent-calc__bar > span.is-low {
+    background: linear-gradient(90deg, #9dd9b3, #157347);
+  }
+
+  .prevent-calc__bar > span.is-mid {
+    background: linear-gradient(90deg, #f0db8b, #b98910);
+  }
+
+  .prevent-calc__bar > span.is-high {
+    background: linear-gradient(90deg, #f4b184, #cf6a2d);
+  }
+
+  .prevent-calc__bar > span.is-very-high {
+    background: linear-gradient(90deg, #f4aaa5, #b42318);
+  }
+
+  .prevent-calc__bar > span.is-na {
+    background: #b8c7ca;
+  }
+
+  .prevent-calc__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--pc-border);
+  }
+
+  .prevent-calc__legend-item {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--pc-muted);
+  }
+
+  .prevent-calc__legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  .prevent-calc__legend-dot.is-low { background: var(--pc-low); }
+  .prevent-calc__legend-dot.is-mid { background: var(--pc-mid); }
+  .prevent-calc__legend-dot.is-high { background: var(--pc-high); }
+  .prevent-calc__legend-dot.is-very-high { background: var(--pc-very-high); }
+
+  .prevent-calc__footer {
+    margin-top: 20px;
+    padding: 22px;
+  }
+
+  .prevent-calc__footer p {
+    margin: 0 0 10px;
+  }
+
+  .prevent-calc__footer p:last-child {
+    margin-bottom: 0;
+  }
+
+  .prevent-calc__footer a {
+    color: var(--pc-primary-dark);
+  }
+
+  @media (max-width: 980px) {
+    .prevent-calc__grid--3,
+    .prevent-calc__result-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 
   @media (max-width: 860px) {
     .prevent-calc__grid--2,
-    .prevent-calc__grid--3,
-    .prevent-calc__results-head { grid-template-columns: 1fr; flex-direction: column; }
+    .prevent-calc__info-grid,
+    .prevent-calc__results-head,
+    .prevent-calc__risk-pairs {
+      grid-template-columns: 1fr;
+      flex-direction: column;
+    }
   }
 
   @media (max-width: 640px) {
-    .prevent-calc__shell { padding: 16px 10px 28px; }
+    .prevent-calc__shell {
+      padding: 16px 10px 28px;
+    }
+
     .prevent-calc__hero,
     .prevent-calc__section,
     .prevent-calc__results,
-    .prevent-calc__footer { padding: 18px; border-radius: 20px; }
-    .prevent-calc__choices { grid-template-columns: 1fr; }
-    .prevent-calc__actions { flex-direction: column; }
-    .prevent-calc button { width: 100%; }
+    .prevent-calc__footer {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .prevent-calc__choices {
+      grid-template-columns: 1fr;
+    }
+
+    .prevent-calc__actions {
+      flex-direction: column;
+    }
+
+    .prevent-calc button {
+      width: 100%;
+    }
   }
 </style>
 
 <div class="prevent-calc" data-prevent-calc>
   <div class="prevent-calc__shell">
     <section class="prevent-calc__hero" aria-labelledby="prevent-calc-title">
-      <span class="prevent-calc__eyebrow">AHA PREVENT 風險評估工具</span>
+      <span class="prevent-calc__eyebrow">AHA PREVENT 官方方程式授權使用</span>
       <h1 id="prevent-calc-title">PREVENT 心血管風險計算機</h1>
-      <p class="prevent-calc__lead">依據美國心臟協會(AHA) PREVENT 方程式，估算 10 年與 30 年的心血管疾病(CVD)、動脈粥狀硬化性心血管疾病(ASCVD)、以及心臟衰竭(HF)風險。</p>
+      <p class="prevent-calc__lead">
+        本工具依據美國心臟協會(AHA) PREVENT equations 建立，可估算 10 年與 30 年的心血管疾病(CVD)、動脈粥狀硬化性心血管疾病(ASCVD)、以及心臟衰竭(HF)風險，並納入腎臟與代謝健康資訊做更完整的初級預防風險評估。
+      </p>
       <div class="prevent-calc__hero-grid">
-        <div class="prevent-calc__hero-card"><strong>適合誰使用</strong>30 到 79 歲成人，可作為衛教與就醫前準備。</div>
-        <div class="prevent-calc__hero-card"><strong>30 年風險限制</strong>只有 30 到 59 歲會顯示 30 年預估結果。</div>
-        <div class="prevent-calc__hero-card"><strong>重要提醒</strong>本工具僅供教育用途，不能取代醫師診斷與治療建議。</div>
+        <div class="prevent-calc__hero-card">
+          <strong>模型來源</strong>
+          PREVENT equations 建立於超過 650 萬名美國成人的當代資料，較舊版工具更貼近現代族群。
+        </div>
+        <div class="prevent-calc__hero-card">
+          <strong>適用對象</strong>
+          適用於 30 到 79 歲、且沒有已知心血管疾病的成人；30 年風險僅適用於 30 到 59 歲。
+        </div>
+        <div class="prevent-calc__hero-card">
+          <strong>進階變數</strong>
+          UACR、HbA1c、SDI 可進一步個人化風險估算，但屬於選填欄位。
+        </div>
+        <div class="prevent-calc__hero-card">
+          <strong>重要提醒</strong>
+          本工具僅供健康教育與風險溝通參考，不能取代醫師診斷、處置與個別化治療建議。
+        </div>
+      </div>
+      <div class="prevent-calc__notice">
+        <p>本頁面所使用之 AHA PREVENT 原始程式碼，係由 <strong>萬灃國際有限公司</strong> 取得授權，限非商業用途使用。請勿複製本頁程式碼，亦請勿將其用於任何商業用途。</p>
+      </div>
+    </section>
+
+    <section class="prevent-calc__section">
+      <h2>使用前請先確認</h2>
+      <div class="prevent-calc__info-grid">
+        <div class="prevent-calc__info-card">
+          <h3>何時適合使用 PREVENT</h3>
+          <ul class="prevent-calc__list">
+            <li>30 到 79 歲成人。</li>
+            <li>目前沒有已知心血管疾病。</li>
+            <li>想了解整體 CVD、ASCVD、HF 的未來風險。</li>
+            <li>想與醫師討論血壓、血脂、血糖、腎功能與生活型態管理。</li>
+          </ul>
+        </div>
+        <div class="prevent-calc__info-card">
+          <h3>以下情況不建議直接套用</h3>
+          <ul class="prevent-calc__list">
+            <li>已有已知心血管疾病或明顯次臨床心血管疾病。</li>
+            <li>末期腎臟病、非常有限的預期壽命，或特殊遺傳性心血管疾病。</li>
+            <li>欄位數值明顯超出原始模型適用範圍時，結果可能高估或低估。</li>
+            <li>SDI 為美國資料欄位，台灣目前沒有可直接對應的官方資料，非美國居民建議留白。</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -280,7 +597,7 @@
         <p>總膽固醇與 HDL-C 會影響 CVD/ASCVD；BMI 會影響 HF；eGFR 為必要欄位。</p>
         <div class="prevent-calc__grid prevent-calc__grid--2">
           <div class="prevent-calc__field">
-            <label for="prevent-tc">總膽固醇(Total Cholesterol)</label>
+            <label for="prevent-tc">總膽固醇(CHOL)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-tc" name="tc" type="number" min="130" max="320" step="0.1" /><span>mg/dL</span></div>
           </div>
           <div class="prevent-calc__field">
@@ -294,18 +611,18 @@
           <div class="prevent-calc__field">
             <label for="prevent-bmi">身體質量指數(BMI)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-bmi" name="bmi" type="number" min="18.5" max="39.9" step="0.1" /><span>kg/m²</span></div>
-            <p class="prevent-calc__hint">若留白，HF 風險不會顯示。</p>
+            <p class="prevent-calc__hint">若留白或超出範圍，心臟衰竭(HF)風險不會顯示。</p>
           </div>
           <div class="prevent-calc__field">
             <label for="prevent-egfr">腎絲球過濾率(eGFR)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-egfr" name="egfr" type="number" min="1" step="0.1" /><span>mL/min/1.73m²</span></div>
           </div>
           <div class="prevent-calc__subcard">
-            <h3>用肌酸酐(Serum Creatinine)代算 eGFR</h3>
+            <h3>用肌酸酐(CREA)代算 eGFR</h3>
             <p class="prevent-calc__hint">會使用上方性別與年齡，套用 CKD-EPI 2021 公式。</p>
             <div class="prevent-calc__grid prevent-calc__grid--2">
               <div class="prevent-calc__field">
-                <label for="prevent-creatinine">血清肌酸酐(Serum Creatinine)</label>
+                <label for="prevent-creatinine">血清肌酸酐(CREA)</label>
                 <div class="prevent-calc__input-wrap"><input id="prevent-creatinine" name="creatinine" type="number" min="0.1" step="0.01" /><span>mg/dL</span></div>
               </div>
               <div class="prevent-calc__field">
@@ -323,28 +640,28 @@
         <p>請依照目前狀態填寫。</p>
         <div class="prevent-calc__grid prevent-calc__grid--2">
           <fieldset class="prevent-calc__field">
-            <legend>糖尿病(Diabetes)</legend>
+            <legend>糖尿病</legend>
             <div class="prevent-calc__choices">
               <label class="prevent-calc__choice"><input type="radio" name="dm" value="0" /><span>無</span></label>
               <label class="prevent-calc__choice"><input type="radio" name="dm" value="1" /><span>有</span></label>
             </div>
           </fieldset>
           <fieldset class="prevent-calc__field">
-            <legend>吸菸(Smoking)</legend>
+            <legend>吸菸</legend>
             <div class="prevent-calc__choices">
               <label class="prevent-calc__choice"><input type="radio" name="smoking" value="0" /><span>目前未吸菸</span></label>
               <label class="prevent-calc__choice"><input type="radio" name="smoking" value="1" /><span>目前吸菸</span></label>
             </div>
           </fieldset>
           <fieldset class="prevent-calc__field">
-            <legend>血壓藥物治療(BP Treatment)</legend>
+            <legend>血壓藥物治療</legend>
             <div class="prevent-calc__choices">
               <label class="prevent-calc__choice"><input type="radio" name="bptreat" value="0" /><span>否</span></label>
               <label class="prevent-calc__choice"><input type="radio" name="bptreat" value="1" /><span>是</span></label>
             </div>
           </fieldset>
           <fieldset class="prevent-calc__field">
-            <legend>降血脂藥物(Statin)</legend>
+            <legend>降血脂藥物</legend>
             <div class="prevent-calc__choices">
               <label class="prevent-calc__choice"><input type="radio" name="statin" value="0" /><span>未使用</span></label>
               <label class="prevent-calc__choice"><input type="radio" name="statin" value="1" /><span>使用中</span></label>
@@ -355,20 +672,22 @@
 
       <section class="prevent-calc__section">
         <h2>進階指標</h2>
-        <p>若同時填入兩項以上，系統會自動改用完整模型(Full)。SDI 僅適用於美國居民。</p>
+        <p>若同時填入兩項以上，系統會自動改用完整模型(Full)。SDI 仍保留於官方模型中，但台灣目前沒有可直接對應的標準資料。</p>
         <div class="prevent-calc__grid prevent-calc__grid--3">
           <div class="prevent-calc__field">
             <label for="prevent-uacr">尿液白蛋白與肌酸酐比值(UACR)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-uacr" name="uacr" type="number" min="0" step="0.1" /><span>mg/g</span></div>
+            <p class="prevent-calc__hint">若沒有檢驗值，可留白。</p>
           </div>
           <div class="prevent-calc__field">
             <label for="prevent-hba1c">醣化血色素(HbA1c)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-hba1c" name="hba1c" type="number" min="0.1" step="0.1" /><span>%</span></div>
+            <p class="prevent-calc__hint">若沒有檢驗值，可留白。</p>
           </div>
           <div class="prevent-calc__field">
             <label for="prevent-sdi">社會剝奪指數(SDI)</label>
             <div class="prevent-calc__input-wrap"><input id="prevent-sdi" name="sdi" type="number" min="1" max="10" step="1" /><span>1-10</span></div>
-            <p class="prevent-calc__hint">此指標僅適用於美國居民。</p>
+            <p class="prevent-calc__hint">此欄位為美國資料模型，台灣目前無可直接對應之標準資料，若非美國居民建議留白。</p>
           </div>
         </div>
       </section>
@@ -388,20 +707,8 @@
           <h2>風險結果</h2>
           <span class="prevent-calc__model" data-model-label></span>
         </div>
-        <p class="prevent-calc__hint">數值為預估機率，不代表一定會發生；請搭配血壓、血脂、血糖與生活型態一起解讀。</p>
       </div>
-      <div class="prevent-calc__table-wrap">
-        <table class="prevent-calc__table">
-          <thead>
-            <tr>
-              <th>風險類型</th>
-              <th>10 年風險</th>
-              <th>30 年風險</th>
-            </tr>
-          </thead>
-          <tbody data-results-body></tbody>
-        </table>
-      </div>
+      <div class="prevent-calc__result-grid" data-results-body></div>
       <div class="prevent-calc__legend">
         <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-low"></span>低風險：小於 5%</span>
         <span class="prevent-calc__legend-item"><span class="prevent-calc__legend-dot is-mid"></span>邊緣風險：5% 到 7.4%</span>
@@ -411,9 +718,30 @@
     </section>
 
     <section class="prevent-calc__footer">
-      <p><strong>使用提醒</strong>：本工具供衛教與風險溝通使用，不能取代醫療專業判斷。</p>
-      <p><strong>參考來源</strong>：Khan SS, et al. Circulation. 2024；AHA PREVENT equations；CKD-EPI 2021 creatinine equation。</p>
-      <p><a href="https://www.heart.org/en/professional/quality-improvement/prevent-calculator" target="_blank" rel="noopener noreferrer">查看 AHA PREVENT 官方說明</a></p>
+      <h2>補充說明與授權聲明</h2>
+      <div class="prevent-calc__info-grid">
+        <div class="prevent-calc__info-card">
+          <h3>關於 PREVENT equations</h3>
+          <ul class="prevent-calc__list">
+            <li>PREVENT 可同時提供總體 CVD、ASCVD 與 HF 的 10 年與 30 年風險估計。</li>
+            <li>ASCVD 與 HF 是分開建模，因此兩者風險加總可能高於總體 CVD 風險。</li>
+            <li>UACR、HbA1c、SDI 為個人化選填因子，未填時會依原模型使用對應缺值係數。</li>
+            <li>若輸入值超出原始模型範圍，結果可能高估或低估，應與臨床專業判斷一起解讀。</li>
+          </ul>
+        </div>
+        <div class="prevent-calc__info-card">
+          <h3>授權與使用限制</h3>
+          <ul class="prevent-calc__list">
+            <li>本頁使用的 AHA PREVENT source code，係由 <strong>萬灃國際有限公司</strong> 取得授權。</li>
+            <li>本授權頁面僅限非商業用途使用與展示。</li>
+            <li>請勿複製、轉載、改作或將本頁程式碼與計算邏輯用於任何商業用途。</li>
+            <li>如需正式醫療建議、臨床決策或其他授權使用，請另行洽詢相關專業與權利單位。</li>
+          </ul>
+        </div>
+      </div>
+      <p><strong>重要提醒</strong>：本工具供健康教育與風險溝通使用，不能取代醫療專業判斷；若已有胸痛、喘、下肢水腫、糖尿病、高血壓、腎臟病，或已知心血管疾病，請直接與醫師討論。</p>
+      <p><strong>參考來源</strong>：Khan SS, et al. Circulation. 2024；AHA PREVENT calculator；CKD-EPI 2021 creatinine equation。</p>
+      <p><a href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator" target="_blank" rel="noopener noreferrer">查看 AHA PREVENT 官方說明</a></p>
     </section>
   </div>
 </div>
@@ -523,29 +851,43 @@
       if (values.age != null && values.age > 59) {
         notes.push('30 年風險僅適用 30 到 59 歲，因此本次僅顯示 10 年風險。');
       }
+
       if ((result.cvd10 == null || result.ascvd10 == null) && atheroMissing) {
         notes.push('若總膽固醇(Total Cholesterol)、HDL-C 或降血脂藥物(Statin)資料不完整，CVD 與 ASCVD 風險會顯示為無法計算。');
       }
+
       if (result.hf10 == null && bmiInvalid) {
         notes.push('若 BMI 未填寫或超出 18.5 到 39.9，心臟衰竭(HF)風險會顯示為無法計算。');
       }
+
       if (values.sdi != null) {
-        notes.push('社會剝奪指數(SDI)是以美國資料建立，台灣使用者請保守解讀。');
+        notes.push('社會剝奪指數(SDI)屬於美國資料模型；台灣目前沒有可直接對應的標準資料，請保守解讀。');
       }
+
       if (result.model === 'full') {
         notes.push('本次因填入兩項以上進階指標，自動套用完整模型(Full)。');
       }
+
       return notes;
     };
 
     const renderResults = (result) => {
       modelLabelEl.textContent = '目前使用：' + (modelLabels[result.model] || result.model);
       resultsBodyEl.innerHTML = resultRows.map((row) => [
-        '<tr>',
-          '<th scope="row" class="prevent-calc__metric">', row.label, '<small>', row.note, '</small></th>',
-          '<td>', renderRiskCell(result[row.key10]), '</td>',
-          '<td>', renderRiskCell(result[row.key30]), '</td>',
-        '</tr>'
+        '<article class="prevent-calc__result-card">',
+          '<h3>', row.label, '</h3>',
+          '<p>', row.note, '</p>',
+          '<div class="prevent-calc__risk-pairs">',
+            '<section class="prevent-calc__risk-panel">',
+              '<h4>10 年風險</h4>',
+              renderRiskCell(result[row.key10]),
+            '</section>',
+            '<section class="prevent-calc__risk-panel">',
+              '<h4>30 年風險</h4>',
+              renderRiskCell(result[row.key30]),
+            '</section>',
+          '</div>',
+        '</article>'
       ].join('')).join('');
       resultsEl.hidden = false;
       resultsEl.focus();
@@ -564,8 +906,16 @@
       form.querySelector('input[name="smoking"][value="0"]').checked = true;
       form.querySelector('input[name="bptreat"][value="0"]').checked = true;
       form.querySelector('input[name="statin"][value="0"]').checked = true;
+      form.querySelector('#prevent-uacr').value = '';
+      form.querySelector('#prevent-hba1c').value = '';
+      form.querySelector('#prevent-sdi').value = '';
+      form.querySelector('#prevent-creatinine').value = '';
       egfrFeedbackEl.textContent = '已載入範例資料。';
-      renderMessages([{ type: 'info', title: '已載入範例', body: '這組資料來自 AHA PREVENT 套件的示範案例，可直接按「計算風險」。' }]);
+      renderMessages([{
+        type: 'info',
+        title: '已載入範例',
+        body: '這組資料來自 AHA PREVENT 套件的示範案例，可直接按「計算風險」。'
+      }]);
       hideResults();
     };
 
@@ -577,6 +927,7 @@
 
       const values = getValues();
       const egfr = window.PREVENT.calcEgfr(values.creatinine, values.age, values.sex);
+
       if (egfr == null) {
         egfrFeedbackEl.textContent = '請先填寫有效的性別、年齡與肌酸酐。';
         return;
@@ -592,7 +943,11 @@
       event.preventDefault();
 
       if (!window.PREVENT) {
-        renderMessages([{ type: 'error', title: 'PREVENT 引擎尚未載入', body: '請確認 GitHub Pages 的 prevent-engine.js 已可存取。' }]);
+        renderMessages([{
+          type: 'error',
+          title: 'PREVENT 引擎尚未載入',
+          body: '請確認 https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js 可正常存取。'
+        }]);
         hideResults();
         return;
       }
