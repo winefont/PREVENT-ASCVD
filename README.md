@@ -26,43 +26,11 @@ Taiwan-facing AHA PREVENT cardiovascular risk calculator with a WordPress-ready 
   - Notes distilled from AHA PREVENT public documentation and usage guidance.
 
 ## Current Deployment
-This project is currently set up for Cloudways + WordPress deployment.
+The live site `www.ok1.com.tw` has been served by Cloudflare since 2026-11-24; it no longer runs on Cloudways and WordPress.
 
-### Engine
-Upload:
-
-```text
-web/prevent-engine.js
-```
-
-to:
-
-```text
-/public_html/prevent-ascvd/prevent-engine.js
-```
-
-It should then be reachable at:
-
-```text
-https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js
-```
-
-### Frontend
-Paste the full content of:
-
-```text
-web/prevent-calculator.html
-```
-
-into a WordPress `Custom HTML` block.
-
-The HTML fragment already points to:
-
-```html
-<script src="https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js"></script>
-```
-
-If the engine host changes, update that script URL before pasting.
+- The site uses its own copy of the engine, published at `https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js`.
+- This repository keeps the official formula source, the engine generator and the regression tests. Changing `web/prevent-engine.js` here does not update the live site; the site's copy has to be updated separately.
+- `web/prevent-calculator.html` is the original WordPress fragment, kept for reference.
 
 ## Features
 - Auto-selects the best PREVENT equation variant:

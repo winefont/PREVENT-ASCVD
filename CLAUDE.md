@@ -7,17 +7,16 @@
 - Medical labels should be shown bilingually in the form `中文名稱(English abbreviation)`.
 
 ## Current Deployment Model
-- The current production-style setup is Cloudways + WordPress.
-- `web/prevent-engine.js` is uploaded to the website as a standalone public JavaScript file.
-- Current expected public URL: `https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js`
-- Current expected server path: `/public_html/prevent-ascvd/prevent-engine.js`
-- `web/prevent-calculator.html` is a WordPress-ready HTML fragment pasted into a Custom HTML block.
-- If the engine hosting URL changes, update the `<script src>` in `web/prevent-calculator.html` and update the documentation in `README.md` at the same time.
+
+- 正式網站是 `www.ok1.com.tw`，2026-11-24 起由 Cloudflare 回應，不再是 Cloudways 的 WordPress。
+- 網站實際使用的計算引擎放在網站自己的 repo（`site/assets/prevent-ascvd/prevent-engine.js`），公開網址是 `https://www.ok1.com.tw/prevent-ascvd/prevent-engine.js`。
+- 本 repo 保存官方公式來源、產生引擎的程式與回歸測試。改了 `web/prevent-engine.js` 不會自動上線，要另外更新網站 repo 的同一個檔案。
 
 ## Key Files
 ```text
 PREVENT-ASCVD/
 ├── AGENTS.md
+├── CLAUDE.md
 ├── README.md
 ├── Docs/
 │   └── PREVENT.md
