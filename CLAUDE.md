@@ -6,6 +6,13 @@
 - All UI copy must be in Traditional Chinese used in Taiwan.
 - Medical labels should be shown bilingually in the form `中文名稱(English abbreviation)`.
 
+## 對話分工
+
+- 子代理與排程叫起來的對話不適用這一節，只做交代的事。
+- 主對話先看未結案的 Issue 和 PR，用幾行說明要怎麼改，負責人確認後才動工。
+- 改計算引擎或版面、跑回歸測試、比對公式，派給 `implementer`、`verifier`、`investigator` 子代理（都用 Opus）；找不到時用通用子代理並指定 `model` 為 `opus`。小修改可以自己做。
+- 負責人說「交接」或「封存」時，執行 `handoff` skill，沒做完的事寫在 Issue。這個 repo 是公開的，不寫內部資訊。
+
 ## Current Deployment Model
 
 - 正式網站是 `www.ok1.com.tw`，2026-11-24 起由 Cloudflare 回應，不再是 Cloudways 的 WordPress。
